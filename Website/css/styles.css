@@ -1,0 +1,79 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #000;
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.page {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.box {
+  border: 1px solid #fff;
+  background: #1b2838;
+  color: #c6d4df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+/* Header: fixed height and always full width */
+.header {
+  height: 70px;
+  flex-shrink: 0;
+}
+
+/* Everything below the header fills remaining height */
+.body-row {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* Sidebar column with fixed width */
+.sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Three stacked boxes with fixed size that never stretch */
+.side-box {
+  height: 35px;
+  flex-shrink: 0;
+}
+
+/* Remaining sidebar space stretches/shrinks with the viewport */
+.side-main {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Main content taht stretches/shrinks to fill remaining width and height */
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Footer with fixed height and always full width */
+.footer {
+  height: 45px;
+  flex-shrink: 0;
+}
