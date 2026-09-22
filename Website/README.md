@@ -14,3 +14,9 @@ Dark grey: #2d323bff
 Grey: #67707bff
 Light grey: #dcdedfff
 Blue: #1a9fffff
+
+Font
+Motiva Sans
+
+To do:
+Add profile connection to right side of header
