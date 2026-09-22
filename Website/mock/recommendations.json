@@ -1,0 +1,99 @@
+{
+  "groupId": "grp_001",
+  "groupName": "Groupname WOMM",
+  "memberCount": 4,
+  "generatedAt": "2026-09-22T18:00:00Z",
+  "scoringMethod": "placeholder",
+  "results": [
+    {
+      "rank": 1,
+      "appId": 548430,
+      "name": "Deep Rock Galactic",
+      "matchScore": 94,
+      "ownedByMemberCount": 3,
+      "price": {
+        "currency": "USD",
+        "current": 14.99,
+        "original": 29.99,
+        "discountPercent": 50
+      },
+      "tags": [
+        "Co-op",
+        "FPS",
+        "Procedural"
+      ]
+    },
+    {
+      "rank": 2,
+      "appId": 892970,
+      "name": "Valheim",
+      "matchScore": 88,
+      "ownedByMemberCount": 2,
+      "price": {
+        "currency": "USD",
+        "current": 19.99,
+        "original": 19.99,
+        "discountPercent": 0
+      },
+      "tags": [
+        "Survival",
+        "Co-op",
+        "Open World"
+      ]
+    },
+    {
+      "rank": 3,
+      "appId": 550,
+      "name": "Left 4 Dead 2",
+      "matchScore": 81,
+      "ownedByMemberCount": 4,
+      "price": {
+        "currency": "USD",
+        "current": 2.24,
+        "original": 8.99,
+        "discountPercent": 75
+      },
+      "tags": [
+        "Co-op",
+        "Zombies",
+        "FPS"
+      ]
+    },
+    {
+      "rank": 4,
+      "appId": 728880,
+      "name": "Overcooked! 2",
+      "matchScore": 76,
+      "ownedByMemberCount": 1,
+      "price": {
+        "currency": "USD",
+        "current": 24.99,
+        "original": 24.99,
+        "discountPercent": 0
+      },
+      "tags": [
+        "Party",
+        "Local Co-op",
+        "Casual"
+      ]
+    },
+    {
+      "rank": 5,
+      "appId": 413150,
+      "name": "Stardew Valley",
+      "matchScore": 69,
+      "ownedByMemberCount": 3,
+      "price": {
+        "currency": "USD",
+        "current": 14.99,
+        "original": 14.99,
+        "discountPercent": 0
+      },
+      "tags": [
+        "Farming Sim",
+        "Co-op",
+        "Relaxing"
+      ]
+    }
+  ]
+}

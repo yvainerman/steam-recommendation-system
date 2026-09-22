@@ -1,0 +1,21 @@
+{
+  "authenticated": true,
+  "steamId": "76561190000000001",
+  "activeGroupId": "grp_001",
+  "groups": [
+    {
+      "id": "grp_001",
+      "name": "Groupname WOMM",
+      "memberCount": 4,
+      "surveyComplete": true
+    },
+    {
+      "id": "grp_002",
+      "name": "LAN Party",
+      "memberCount": 6,
+      "surveyComplete": false
+    }
+  ],
+  "issuedAt": "2026-09-22T18:00:00Z",
+  "expiresAt": "2026-09-23T18:00:00Z"
+}

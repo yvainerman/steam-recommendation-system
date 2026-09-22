@@ -93,6 +93,10 @@ body {
   font-weight: 700;
 }
 
+.header-nav a.is-active {
+  color: #66c0f4;
+}
+
 /* Bottom section: 0.1 tall empty buffer */
 .header-buffer {
   height: 10px;
