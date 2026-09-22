@@ -1,0 +1,32 @@
+{
+  "id": "ps_abc123",
+  "hostSteamId": "76561190000000001",
+  "createdAt": "2026-09-22T18:00:00Z",
+  "status": "waiting_for_surveys",
+  "members": [
+    {
+      "steamId": "76561190000000001",
+      "displayName": "PlaceholderUser",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "surveyDone": true
+    },
+    {
+      "steamId": "76561190000000002",
+      "displayName": "FriendOne",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "surveyDone": true
+    },
+    {
+      "steamId": "76561190000000003",
+      "displayName": "FriendTwo",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "surveyDone": false
+    },
+    {
+      "steamId": "76561190000000004",
+      "displayName": "FriendThree",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "surveyDone": false
+    }
+  ]
+}

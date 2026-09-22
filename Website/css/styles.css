@@ -9,6 +9,12 @@ body {
   min-height: 100%;
 }
 
+/* .btn sets display:inline-flex, which would otherwise beat the browser's
+   [hidden] rule and leave hidden buttons visible. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   background: #000;
   font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -192,6 +198,11 @@ body {
 .btn-sm {
   padding: 5px 12px;
   font-size: 12px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 /* Pushes the account controls to the right end of the header row */
@@ -604,4 +615,146 @@ body {
   .swipe-card {
     transition: none;
   }
+}
+
+/* ---------- group session lobby ---------- */
+
+.lobby-page {
+  padding: 32px 40px;
+}
+
+.lobby-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lobby-meta {
+  margin-top: -16px;
+  color: #67707b;
+  font-size: 13px;
+}
+
+.lobby-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.copy-msg {
+  color: #a4d007;
+  font-size: 12px;
+}
+
+.member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+  margin: 24px 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #1b2838;
+  border: 1px solid #2d323b;
+}
+
+.member-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  object-fit: cover;
+}
+
+.member-name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.member-badge {
+  padding: 2px 6px;
+  background: #66c0f4;
+  color: #0e141b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.member-status {
+  margin-left: auto;
+  color: #c6d4df;
+  font-size: 13px;
+}
+
+.lobby-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lobby-note {
+  margin-top: 16px;
+  color: #67707b;
+  font-size: 13px;
+}
+
+.friend-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+  margin: 20px 0;
+  list-style: none;
+}
+
+.friend-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #1b2838;
+  border: 1px solid #2d323b;
+}
+
+.friend-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.friend-label input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #66c0f4;
+  cursor: pointer;
+}
+
+.dev-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin-top: 40px;
+  padding: 12px;
+  border: 1px dashed #67707b;
+}
+
+.dev-label {
+  color: #67707b;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

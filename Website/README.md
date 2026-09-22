@@ -17,6 +17,3 @@ Blue: #1a9fffff
 
 Font
 Motiva Sans
-
-To do:
-Add profile connection to right side of header

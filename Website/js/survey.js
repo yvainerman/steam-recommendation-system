@@ -1,4 +1,4 @@
-import { getSession, getSurveyDeck, submitSurvey } from "./api.js";
+import { getAuthSession, getSurveyDeck, submitSurvey } from "./api.js";
 import { isLoggedIn } from "./auth.js";
 import { renderHeaderAccount } from "./header.js";
 
@@ -12,7 +12,7 @@ const FLY_MS = 300;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let cards = [];
-let groupId = null;
+let playSessionId = null;
 let index = 0;
 let answers = [];
 let animating = false;
@@ -186,8 +186,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   submitBtn.addEventListener("click", async () => {
     submitBtn.disabled = true;
     try {
-      await submitSurvey(groupId, answers);
-      window.location.href = "groups.html";
+      await submitSurvey(playSessionId, answers);
+      window.location.href = `groups.html?session=${encodeURIComponent(playSessionId)}`;
     } catch (err) {
       console.error("Survey submit failed:", err);
       submitBtn.disabled = false;
@@ -195,9 +195,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   try {
-    const session = await getSession();
-    groupId = session.activeGroupId;
-    const deck = await getSurveyDeck(groupId);
+    // Normally reached from a lobby link; fall back to the active session so
+    // opening survey.html directly still works
+    playSessionId = new URLSearchParams(window.location.search).get("session");
+    if (!playSessionId) {
+      const auth = await getAuthSession();
+      playSessionId = auth.activeGroupId;
+    }
+    const deck = await getSurveyDeck(playSessionId);
     cards = Array.isArray(deck.cards) ? deck.cards : [];
     render();
   } catch (err) {

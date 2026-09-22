@@ -29,12 +29,54 @@
       <div class="header-buffer"></div>
     </header>
 
-    <main class="box main-content">Groups</main>
+    <main class="main-content lobby-page">
+
+      <p class="lobby-note" id="lobby-loading">Loading session...</p>
+
+      <div id="lobby-empty" hidden>
+        <h1 class="section-title">Start a group session</h1>
+        <p class="lobby-note">Pick who you want to play with. You can share the link afterwards.</p>
+        <ul class="friend-picker" id="friend-picker"></ul>
+        <div class="lobby-actions">
+          <button type="button" class="btn btn-primary" id="create-session" disabled>Start session</button>
+        </div>
+        <p class="lobby-note" id="picker-note">Pick at least one friend.</p>
+      </div>
+
+      <div id="lobby" hidden>
+        <div class="lobby-head">
+          <div>
+            <h1 class="section-title" id="lobby-title">Group session</h1>
+            <p class="lobby-meta" id="lobby-status"></p>
+          </div>
+          <div class="lobby-copy">
+            <button type="button" class="btn btn-sm" id="copy-link">Copy link</button>
+            <span class="copy-msg" id="copy-msg" hidden>Copied!</span>
+          </div>
+        </div>
+
+        <ul class="member-list" id="member-list"></ul>
+
+        <div class="lobby-actions">
+          <a class="btn btn-primary" id="take-survey" href="survey.html">Take survey</a>
+          <button type="button" class="btn" id="get-recs">Get recommendations</button>
+          <button type="button" class="btn btn-muted" id="leave">Leave session</button>
+        </div>
+
+        <p class="lobby-note" id="gate-note"></p>
+      </div>
+
+      <div class="dev-panel" id="dev-panel" hidden>
+        <span class="dev-label">Dev only</span>
+        <button type="button" class="btn btn-sm btn-muted" id="dev-toggle">Toggle all surveys done</button>
+      </div>
+
+    </main>
 
     <footer class="box footer">Footer</footer>
 
   </div>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/groups.js"></script>
 </body>
 
 </html>

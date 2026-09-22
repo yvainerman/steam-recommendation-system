@@ -3,6 +3,7 @@
 
 const FLAG = "womm.loggedIn";
 const NAME = "womm.displayName";
+const RETURN = "womm.returnTo";
 
 export function isLoggedIn() {
   return localStorage.getItem(FLAG) === "true";
@@ -22,4 +23,18 @@ export function login(displayName) {
 export function logout() {
   localStorage.removeItem(FLAG);
   localStorage.removeItem(NAME);
+}
+
+// Lets an invite link survive the login detour. the page stashes where it wanted
+// to go, and the login flow picks it back up
+export function setReturnTo(path) {
+  localStorage.setItem(RETURN, path);
+}
+
+export function takeReturnTo() {
+  const path = localStorage.getItem(RETURN);
+  localStorage.removeItem(RETURN);
+  // Only same-origin relative paths so a tampered value can't bounce someone off-site
+  if (!path || !path.startsWith("/") || path.startsWith("//")) return "";
+  return path;
 }

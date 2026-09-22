@@ -103,6 +103,10 @@ function renderFeedback(latest) {
 document.addEventListener("DOMContentLoaded", async () => {
   renderHeaderAccount();
 
+  document.getElementById("start-session").addEventListener("click", () => {
+    window.location.href = "groups.html";
+  });
+
   try {
     const [user, history] = await Promise.all([getUser(), getPastSessions()]);
     renderUser(user);

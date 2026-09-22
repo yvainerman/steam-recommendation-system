@@ -8,19 +8,37 @@
     {
       "steamId": "76561190000000002",
       "displayName": "FriendOne",
-      "avatarUrl": "assets/avatar-placeholder.png",
+      "avatarUrl": "assets/avatar-placeholder.svg",
       "profileVisibility": "public"
     },
     {
       "steamId": "76561190000000003",
       "displayName": "FriendTwo",
-      "avatarUrl": "assets/avatar-placeholder.png",
+      "avatarUrl": "assets/avatar-placeholder.svg",
       "profileVisibility": "public"
     },
     {
       "steamId": "76561190000000004",
       "displayName": "FriendThree",
-      "avatarUrl": "assets/avatar-placeholder.png",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "profileVisibility": "private"
+    },
+    {
+      "steamId": "76561190000000005",
+      "displayName": "FriendFour",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "profileVisibility": "public"
+    },
+    {
+      "steamId": "76561190000000006",
+      "displayName": "FriendFive",
+      "avatarUrl": "assets/avatar-placeholder.svg",
+      "profileVisibility": "public"
+    },
+    {
+      "steamId": "76561190000000007",
+      "displayName": "FriendSix",
+      "avatarUrl": "assets/avatar-placeholder.svg",
       "profileVisibility": "private"
     }
   ]
