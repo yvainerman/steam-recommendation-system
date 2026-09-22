@@ -483,3 +483,125 @@ body {
   color: #a4d007;
   font-size: 14px;
 }
+
+/* ---------- survey deck ---------- */
+
+.survey-page {
+  padding: 24px;
+}
+
+.survey-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 420px;
+  margin: 0 auto 16px;
+}
+
+.survey-progress {
+  color: #67707b;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.deck {
+  position: relative;
+  max-width: 420px;
+  height: 320px;
+  margin: 0 auto;
+}
+
+.swipe-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1b2838;
+  border: 1px solid #2d323b;
+  overflow: hidden;
+  transition: transform 300ms ease, opacity 300ms ease;
+}
+
+/* touch-action:none so a drag on a phone should move the card instead of scrolling */
+.swipe-card-top {
+  cursor: grab;
+  touch-action: none;
+}
+
+.swipe-card-top.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.swipe-card-behind {
+  transform: scale(0.96) translateY(8px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.swipe-card-img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  background: #0e141b;
+  pointer-events: none;
+}
+
+.swipe-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.swipe-card-title {
+  font-size: 18px;
+  color: #fff;
+}
+
+.swipe-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 3px 8px;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  color: #c6d4df;
+  font-size: 11px;
+}
+
+.survey-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.survey-hint {
+  margin-top: 12px;
+  text-align: center;
+  color: #67707b;
+  font-size: 12px;
+}
+
+.survey-done {
+  max-width: 420px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.survey-summary {
+  margin: 12px 0 20px;
+  color: #c6d4df;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-card {
+    transition: none;
+  }
+}

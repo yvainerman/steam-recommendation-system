@@ -29,12 +29,36 @@
       <div class="header-buffer"></div>
     </header>
 
-    <main class="box main-content">Survey</main>
+    <main class="main-content survey-page">
+
+      <div class="survey-bar">
+        <span class="survey-progress" id="survey-progress">Loading...</span>
+        <button type="button" class="btn btn-sm btn-muted" id="undo" disabled>Undo</button>
+      </div>
+
+      <div id="survey-stage">
+        <div class="deck" id="deck"></div>
+
+        <div class="survey-actions">
+          <button type="button" class="btn" id="pass">Pass</button>
+          <button type="button" class="btn btn-primary" id="like">Like</button>
+        </div>
+
+        <p class="survey-hint">Drag the card, use the arrow keys, or press a button.</p>
+      </div>
+
+      <div class="survey-done" id="survey-done" hidden>
+        <h2 class="section-title">You're done!</h2>
+        <p class="survey-summary" id="survey-summary"></p>
+        <button type="button" class="btn btn-primary" id="submit">Submit</button>
+      </div>
+
+    </main>
 
     <footer class="box footer">Footer</footer>
 
   </div>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/survey.js"></script>
 </body>
 
 </html>

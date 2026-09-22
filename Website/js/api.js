@@ -34,3 +34,35 @@ export function getRecommendations(groupId) {
 export function getPastSessions() {
   return loadJSON(endpoint("past-sessions.json", "/sessions"));
 }
+
+// TODO: decide with backend/ML what actually fills this deck
+// titles, games pulled from the group members' libraries, or a mix. The frontend
+// just renders whatever comes back, so that choice can change without touching survey.js
+export function getSurveyDeck(groupId) {
+  return loadJSON(
+    endpoint("survey-deck.json", `/groups/${groupId}/survey-deck`)
+  );
+}
+
+export async function submitSurvey(groupId, answers) {
+  const session = await getSession();
+  const payload = {
+    groupId,
+    steamId: session.steamId,
+    submittedAt: new Date().toISOString(),
+    responses: answers,
+  };
+
+  if (USE_MOCK) {
+    console.log("submitSurvey", payload);
+    return { ok: true };
+  }
+
+  const res = await fetch(`${API_BASE}/groups/${groupId}/survey`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} - submitSurvey`);
+  return res.json();
+}
