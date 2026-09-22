@@ -6,7 +6,7 @@
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -14,8 +14,9 @@ body {
   font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/* width:100% rather than 100vw so a vertical scrollbar can't cause sideways scroll */
 .page {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -130,14 +131,355 @@ body {
   min-height: 0;
 }
 
-/* Main content taht stretches/shrinks to fill remaining width and height */
+/* Main content taht stretches/shrinks to fill remaining width and height.
+   Scrolls on its own so the sidebar and header stay put. */
 .main-content {
   flex: 1;
   min-width: 0;
+  overflow-y: auto;
+  border: 1px solid #fff;
+  background: #1b2838;
+  color: #c6d4df;
 }
 
 /* Footer with fixed height and always full width */
 .footer {
   height: 45px;
   flex-shrink: 0;
+}
+
+/* ---------- shared buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border: 1px solid #66c0f4;
+  background: transparent;
+  color: #c6d4df;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: rgba(102, 192, 244, 0.12);
+}
+
+.btn-primary {
+  background: #66c0f4;
+  border-color: #66c0f4;
+  color: #0e141b;
+}
+
+.btn-primary:hover {
+  background: #8ed0f8;
+}
+
+.btn-muted {
+  border-color: #67707b;
+  color: #67707b;
+}
+
+.btn-muted:hover {
+  background: rgba(103, 112, 123, 0.15);
+}
+
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* Pushes the account controls to the right end of the header row */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.account-link {
+  color: #66c0f4;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+}
+
+.account-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- login modal ---------- */
+
+.modal {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid #2d323b;
+  background: #1b2838;
+  color: #c6d4df;
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.modal-title {
+  font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+
+.modal-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #67707b;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #67707b;
+}
+
+.field-input {
+  padding: 9px 10px;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  color: #c6d4df;
+  font: inherit;
+  font-size: 14px;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: #66c0f4;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ---------- landing page ---------- */
+
+.hero {
+  padding: 48px 40px 44px;
+  background: linear-gradient(180deg, #1b2838 0%, #0e141b 100%);
+  border-bottom: 1px solid #2d323b;
+}
+
+.hero-title {
+  font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 40px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.hero-sub {
+  max-width: 640px;
+  color: #c6d4df;
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Collapsed by default. The 0fr -> 1fr grid row is what makes an
+   auto-height section animate; plain height:auto can't transition. */
+.how-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.how-wrap.is-open {
+  grid-template-rows: 1fr;
+}
+
+.how-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-wrap {
+    transition: none;
+  }
+}
+
+.how {
+  padding: 40px;
+  background: #0e141b;
+}
+
+.section-title {
+  font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.how-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  list-style: none;
+}
+
+.step {
+  flex: 1 1 200px;
+  padding: 20px;
+  background: #1b2838;
+  border: 1px solid #2d323b;
+  color: #c6d4df;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.step-num {
+  display: block;
+  margin-bottom: 8px;
+  color: #66c0f4;
+  font-weight: 700;
+}
+
+.privacy-note {
+  margin-top: 24px;
+  color: #67707b;
+  font-size: 13px;
+}
+
+/* ---------- dashboard ---------- */
+
+.dash {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 32px 48px;
+  background: #0e141b;
+}
+
+.dash-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border: 1px solid #2d323b;
+  background: #1b2838;
+  object-fit: cover;
+}
+
+.dash-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.dash-meta {
+  color: #67707b;
+  font-size: 13px;
+}
+
+.dash-actions {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 32px;
+}
+
+.panel {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: #1b2838;
+  border: 1px solid #2d323b;
+}
+
+.panel-title {
+  margin-bottom: 16px;
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+
+.session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  background: #0e141b;
+  border: 1px solid #2d323b;
+  color: #c6d4df;
+  font-size: 14px;
+}
+
+.session-game {
+  font-weight: 700;
+  color: #fff;
+}
+
+.session-meta {
+  margin-top: 2px;
+  color: #67707b;
+  font-size: 12px;
+}
+
+.match {
+  flex-shrink: 0;
+  color: #a4d007;
+  font-weight: 700;
+}
+
+.feedback-question {
+  color: #c6d4df;
+  font-size: 14px;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.feedback-done {
+  color: #a4d007;
+  font-size: 14px;
 }

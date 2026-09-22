@@ -1,0 +1,40 @@
+{
+  "sessions": [
+    {
+      "id": "ses_003",
+      "groupId": "grp_001",
+      "groupName": "Groupname WOMM",
+      "playedAt": "2026-09-19T20:00:00Z",
+      "memberCount": 4,
+      "topPick": {
+        "appId": 548430,
+        "name": "Deep Rock Galactic",
+        "matchScore": 94
+      }
+    },
+    {
+      "id": "ses_002",
+      "groupId": "grp_002",
+      "groupName": "LAN Party",
+      "playedAt": "2026-09-12T19:30:00Z",
+      "memberCount": 6,
+      "topPick": {
+        "appId": 550,
+        "name": "Left 4 Dead 2",
+        "matchScore": 81
+      }
+    },
+    {
+      "id": "ses_001",
+      "groupId": "grp_001",
+      "groupName": "Groupname WOMM",
+      "playedAt": "2026-09-05T21:00:00Z",
+      "memberCount": 3,
+      "topPick": {
+        "appId": 892970,
+        "name": "Valheim",
+        "matchScore": 88
+      }
+    }
+  ]
+}

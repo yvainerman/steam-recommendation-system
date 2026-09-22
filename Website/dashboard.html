@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="header">
+      <div class="header-top">
+        <div class="site-logo">Steam Recommendation</div>
+      </div>
+      <div class="header-mid">
+        <div class="box header-nav-icon"></div>
+        <nav class="header-nav">
+          <a href="index.html">HOME</a>
+          <a href="survey.html">SURVEY</a>
+          <a href="groups.html">GROUPS</a>
+          <a href="friends.html">FRIENDS</a>
+          <a href="games.html">GAMES</a>
+        </nav>
+        <div class="header-actions" id="header-actions"></div>
+      </div>
+      <div class="header-buffer"></div>
+    </header>
+
+    <main class="dash">
+
+      <div class="dash-head">
+        <img id="user-avatar" class="avatar" src="assets/avatar-placeholder.svg" alt="" />
+        <div>
+          <div id="user-name" class="dash-name">Loading...</div>
+          <div id="user-meta" class="dash-meta"></div>
+        </div>
+      </div>
+
+      <div class="dash-actions">
+        <a href="survey.html" class="btn btn-primary">Start a session</a>
+      </div>
+
+      <section class="panel" id="feedback-panel" hidden>
+        <h2 class="panel-title">Quick question</h2>
+        <div id="feedback-body"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Past sessions</h2>
+        <ul class="session-list" id="session-list"></ul>
+      </section>
+
+    </main>
+
+    <footer class="box footer">Footer (16 x 0.45)</footer>
+
+  </div>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+
+</html>

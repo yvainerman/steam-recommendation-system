@@ -30,3 +30,7 @@ export function getRecommendations(groupId) {
     endpoint("recommendations.json", `/groups/${groupId}/recommendations`)
   );
 }
+
+export function getPastSessions() {
+  return loadJSON(endpoint("past-sessions.json", "/sessions"));
+}
