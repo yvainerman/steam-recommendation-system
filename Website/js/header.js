@@ -1,9 +1,8 @@
 import { isLoggedIn, getDisplayName, logout } from "./auth.js";
 
 // Fills the #header-actions slot on every page so account state stays in sync.
-// onLoginClick is only passed on the page that owns the login modal so everywhere
-// else the button just sends you to the home page to sign in
-export function renderHeaderAccount({ onLoginClick } = {}) {
+// Signing in and out both route through login.html now, so no page owns a modal
+export function renderHeaderAccount() {
   const slot = document.getElementById("header-actions");
   if (!slot) return;
 
@@ -15,11 +14,7 @@ export function renderHeaderAccount({ onLoginClick } = {}) {
     loginBtn.className = "btn btn-sm";
     loginBtn.textContent = "Log in with Steam";
     loginBtn.addEventListener("click", () => {
-      if (onLoginClick) {
-        onLoginClick();
-      } else {
-        window.location.href = "index.html";
-      }
+      window.location.href = "login.html";
     });
     slot.append(loginBtn);
     return;
@@ -36,7 +31,7 @@ export function renderHeaderAccount({ onLoginClick } = {}) {
   logoutBtn.textContent = "Log out";
   logoutBtn.addEventListener("click", () => {
     logout();
-    window.location.href = "index.html";
+    window.location.href = "login.html";
   });
 
   slot.append(account, logoutBtn);

@@ -1,10 +1,8 @@
 import { getAuthSession, getSurveyDeck, submitSurvey } from "./api.js";
-import { isLoggedIn } from "./auth.js";
+import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
-if (!isLoggedIn()) {
-  window.location.replace("index.html");
-}
+requireLogin();
 
 const SWIPE_THRESHOLD = 100;
 const FLY_MS = 300;

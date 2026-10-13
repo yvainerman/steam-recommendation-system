@@ -1,10 +1,9 @@
 import { getUser, getPastSessions } from "./api.js";
-import { isLoggedIn, getDisplayName } from "./auth.js";
+import { getDisplayName } from "./auth.js";
+import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
-if (!isLoggedIn()) {
-  window.location.replace("index.html");
-}
+requireLogin();
 
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString(undefined, {

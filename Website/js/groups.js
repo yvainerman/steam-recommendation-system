@@ -8,14 +8,12 @@ import {
   leavePlaySession,
   devToggleAllSurveysDone,
 } from "./api.js";
-import { isLoggedIn, setReturnTo, getDisplayName } from "./auth.js";
+import { getDisplayName } from "./auth.js";
+import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
-// An invite link opened while logged out should come back here after sign-in
-if (!isLoggedIn()) {
-  setReturnTo(window.location.pathname + window.location.search);
-  window.location.replace("index.html");
-}
+// An invite link opened while logged out comes back here after sign-in
+requireLogin();
 
 const POLL_MS = 5000;
 

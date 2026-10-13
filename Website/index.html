@@ -89,24 +89,6 @@
 
   </div>
 
-  <dialog class="modal" id="login-modal" aria-labelledby="login-modal-title">
-    <form method="dialog" class="modal-form" id="login-form">
-      <h2 class="modal-title" id="login-modal-title">Sign in through Steam</h2>
-      <p class="modal-note">
-        Mock sign-in for now. The real flow hands you off to Steam's own OpenID page,
-        so this site never sees your password.
-      </p>
-      <label class="field">
-        <span class="field-label">Steam display name</span>
-        <input type="text" id="login-name" class="field-input" autocomplete="off" required />
-      </label>
-      <div class="modal-actions">
-        <button type="submit" value="cancel" class="btn btn-sm btn-muted" formnovalidate>Cancel</button>
-        <button type="submit" value="signin" class="btn btn-sm btn-primary">Sign in</button>
-      </div>
-    </form>
-  </dialog>
-
   <script type="module" src="js/home.js"></script>
 </body>
 

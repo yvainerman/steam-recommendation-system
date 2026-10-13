@@ -1,0 +1,39 @@
+import { login, isLoggedIn, takeReturnTo } from "./auth.js";
+import { USE_MOCK } from "./api.js";
+
+// Real Steam OpenID has to start on the backend, so until that endpoint exists
+// the button explains itself and the mock form below it is the way in
+const STEAM_LOGIN_PATH = "/auth/steam/login";
+
+function goAfterLogin() {
+  // An invite link that bounced through login wins over the default landing page
+  const returnTo = takeReturnTo();
+  window.location.replace(returnTo || "dashboard.html");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Already signed in? No reason to look at this page
+  if (isLoggedIn()) {
+    goAfterLogin();
+    return;
+  }
+
+  const steamBtn = document.getElementById("steam-login");
+  const steamNote = document.getElementById("steam-note");
+
+  steamBtn.addEventListener("click", () => {
+    if (USE_MOCK) {
+      steamNote.hidden = false;
+      document.getElementById("mock-name").focus();
+      return;
+    }
+    // Full page handoff, not fetch: Steam's own page has to own the address bar
+    window.location.href = STEAM_LOGIN_PATH;
+  });
+
+  document.getElementById("mock-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    login(document.getElementById("mock-name").value.trim());
+    goAfterLogin();
+  });
+});

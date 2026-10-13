@@ -23,6 +23,8 @@ export function login(displayName) {
 export function logout() {
   localStorage.removeItem(FLAG);
   localStorage.removeItem(NAME);
+  // Drop any pending redirect so a later sign-in does not land somewhere stale
+  localStorage.removeItem(RETURN);
 }
 
 // Lets an invite link survive the login detour. the page stashes where it wanted

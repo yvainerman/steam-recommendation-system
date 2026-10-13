@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="auth-body">
+  <main class="auth-shell">
+
+    <h1 class="auth-wordmark">STEAM RECOMMENDER</h1>
+    <p class="auth-tagline">
+      Find the game your whole group actually wants to play.
+    </p>
+
+    <section class="auth-card" aria-labelledby="auth-card-title">
+      <h2 class="auth-card-title" id="auth-card-title">Sign in through Steam</h2>
+      <p class="auth-card-note">
+        We only read your public library and friends list. Steam handles the
+        password, so this site never sees it.
+      </p>
+
+      <button type="button" id="steam-login" class="btn btn-primary btn-steam">
+        Sign in through Steam
+      </button>
+
+      <p class="auth-warn" id="steam-note" hidden>
+        The real Steam handoff needs the backend endpoint. Use the mock sign-in below for now.
+      </p>
+
+      <form class="auth-mock" id="mock-form" novalidate>
+        <span class="auth-mock-label">Mock sign-in (dev only)</span>
+        <label class="field">
+          <span class="field-label">Steam display name</span>
+          <input type="text" id="mock-name" class="field-input" value="PlaceholderUser" autocomplete="off" />
+        </label>
+        <button type="submit" class="btn btn-sm">Continue</button>
+      </form>
+    </section>
+
+    <section class="auth-how" aria-labelledby="auth-how-title">
+      <h2 class="section-title" id="auth-how-title">How It Works</h2>
+      <ol class="how-steps">
+        <li class="step">
+          <span class="step-num">1</span>
+          Log in with Steam so we can read your public game library.
+        </li>
+        <li class="step">
+          <span class="step-num">2</span>
+          Invite your friends and put them together in a group.
+        </li>
+        <li class="step">
+          <span class="step-num">3</span>
+          Everyone answers a short survey about what they're in the mood for.
+        </li>
+        <li class="step">
+          <span class="step-num">4</span>
+          Get a ranked list of games that actually work for the whole group.
+        </li>
+      </ol>
+      <p class="privacy-note">
+        Only public Steam data is used, and nothing is shared outside your group.
+      </p>
+    </section>
+
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+
+</html>
