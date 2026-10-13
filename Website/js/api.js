@@ -37,6 +37,15 @@ export function getUser() {
   return loadJSON(endpoint("user.json", "/me"));
 }
 
+/* ---------- owned games ---------- */
+
+// TODO: confirm with backend whether genres come from Steam's store categories or
+// the ML side's own tags. The games page just renders whatever strings are in
+// genres[], so either source works without a frontend change
+export function getLibrary() {
+  return loadJSON(endpoint("library.json", "/me/games"));
+}
+
 /* ---------- play sessions (a group gathering to play) ---------- */
 
 // TODO: decide whether these stay as throwaway link sessions or whether a group can

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 69" width="184" height="69" role="img" aria-label="Placeholder game capsule">
+  <rect width="184" height="69" fill="#2d323b" />
+  <rect x="68" y="22" width="48" height="26" rx="13" fill="#67707b" />
+  <circle cx="80" cy="35" r="5" fill="#2d323b" />
+  <circle cx="104" cy="35" r="5" fill="#2d323b" />
+</svg>

@@ -877,3 +877,78 @@ body {
     flex: 1 1 200px;
   }
 }
+
+/* ---------- games library ---------- */
+
+.library-page {
+  padding: 32px 40px;
+}
+
+.library-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* .section-title carries a bottom margin meant for standalone use */
+.library-head .section-title {
+  margin-bottom: 0;
+}
+
+.library-count {
+  color: #67707b;
+  font-size: 13px;
+}
+
+.library-status {
+  color: #67707b;
+  font-size: 14px;
+}
+
+.library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+  list-style: none;
+}
+
+.library-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px;
+  background: #1b2838;
+  border: 1px solid #2d323b;
+}
+
+/* Steam's capsule art is 184x69, so the slot matches that ratio */
+.library-art {
+  width: 120px;
+  height: 45px;
+  flex-shrink: 0;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  object-fit: cover;
+}
+
+.library-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.library-name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.library-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}

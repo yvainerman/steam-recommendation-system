@@ -8,7 +8,7 @@ const STEAM_LOGIN_PATH = "/auth/steam/login";
 function goAfterLogin() {
   // An invite link that bounced through login wins over the default landing page
   const returnTo = takeReturnTo();
-  window.location.replace(returnTo || "dashboard.html");
+  window.location.replace(returnTo || "index.html");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
