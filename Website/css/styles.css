@@ -125,18 +125,6 @@ body {
   flex-direction: column;
 }
 
-/* Three stacked boxes with fixed size that never stretch */
-.side-box {
-  height: 35px;
-  flex-shrink: 0;
-}
-
-/* Remaining sidebar space stretches/shrinks with the viewport */
-.side-main {
-  flex: 1;
-  min-height: 0;
-}
-
 /* Main content taht stretches/shrinks to fill remaining width and height.
    Scrolls on its own so the sidebar and header stay put. */
 .main-content {
@@ -758,6 +746,7 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
 /* ---------- login page ---------- */
 
 /* This page is the one place without the .page shell, so it scrolls on the body
@@ -951,4 +940,233 @@ body {
   flex-wrap: wrap;
   gap: 6px;
   list-style: none;
+}
+
+/* ---------- sidebar rail ---------- */
+
+/* Three tabs across 230px leaves ~76px each, so labels stay small and the
+   letter-spacing the rest of the UI uses is dropped here */
+.rail-tabs {
+  height: 35px;
+  flex-shrink: 0;
+  display: flex;
+  border: 1px solid #fff;
+  background: #1b2838;
+}
+
+.rail-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #67707b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rail-tab:hover {
+  color: #c6d4df;
+  background: rgba(102, 192, 244, 0.08);
+}
+
+.rail-tab.is-active {
+  color: #66c0f4;
+  border-bottom-color: #66c0f4;
+}
+
+.rail-search {
+  height: 35px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid #fff;
+  border-top: 0;
+  background: #1b2838;
+}
+
+.rail-input {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  color: #c6d4df;
+  font: inherit;
+  font-size: 12px;
+}
+
+.rail-input:focus {
+  outline: none;
+  border-color: #66c0f4;
+}
+
+.rail-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #fff;
+  border-top: 0;
+  background: #1b2838;
+}
+
+.rail-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid #2d323b;
+}
+
+.rail-count {
+  color: #67707b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.rail-sort {
+  max-width: 110px;
+  padding: 2px 4px;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  color: #c6d4df;
+  font: inherit;
+  font-size: 11px;
+}
+
+.rail-status {
+  padding: 10px 8px;
+  color: #67707b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.rail-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+
+.rail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  background: #0e141b;
+  border: 1px solid #2d323b;
+}
+
+.rail-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.rail-pick input {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  accent-color: #66c0f4;
+  cursor: pointer;
+}
+
+.rail-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.rail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rail-avatar {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1px solid #2d323b;
+  object-fit: cover;
+}
+
+.rail-art {
+  width: 46px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1px solid #2d323b;
+  background: #0e141b;
+  object-fit: cover;
+}
+
+.rail-name,
+.rail-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-name {
+  color: #c6d4df;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rail-link:hover .rail-name {
+  color: #66c0f4;
+}
+
+.rail-meta {
+  color: #67707b;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.rail-flag {
+  flex-shrink: 0;
+  color: #67707b;
+  font-size: 10px;
+}
+
+.rail-foot {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid #2d323b;
+}
+
+.rail-start {
+  width: 100%;
+}
+
+.rail-viewall {
+  text-align: center;
+  color: #67707b;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.rail-viewall:hover {
+  color: #66c0f4;
+  text-decoration: underline;
 }

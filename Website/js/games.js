@@ -1,6 +1,7 @@
 import { getLibrary } from "./api.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
+import { renderSidebar } from "./sidebar.js";
 
 requireLogin();
 
@@ -44,6 +45,7 @@ function renderGame(game) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   renderHeaderAccount();
+  renderSidebar();
 
   const list = document.getElementById("library-list");
   const count = document.getElementById("library-count");

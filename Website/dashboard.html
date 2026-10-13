@@ -19,40 +19,43 @@
         <div class="box header-nav-icon"></div>
         <nav class="header-nav">
           <a href="index.html">HOME</a>
-          <a href="groups.html">GROUPS</a>
-          <a href="friends.html">FRIENDS</a>
-          <a href="games.html">GAMES</a>
         </nav>
         <div class="header-actions" id="header-actions"></div>
       </div>
       <div class="header-buffer"></div>
     </header>
 
-    <main class="dash">
+    <div class="body-row">
 
-      <div class="dash-head">
-        <img id="user-avatar" class="avatar" src="assets/avatar-placeholder.svg" alt="" />
-        <div>
-          <div id="user-name" class="dash-name">Loading...</div>
-          <div id="user-meta" class="dash-meta"></div>
+      <aside class="sidebar" id="sidebar"></aside>
+
+      <main class="dash">
+
+        <div class="dash-head">
+          <img id="user-avatar" class="avatar" src="assets/avatar-placeholder.svg" alt="" />
+          <div>
+            <div id="user-name" class="dash-name">Loading...</div>
+            <div id="user-meta" class="dash-meta"></div>
+          </div>
         </div>
-      </div>
 
-      <div class="dash-actions">
-        <button type="button" class="btn btn-primary" id="start-session">Start a session</button>
-      </div>
+        <div class="dash-actions">
+          <button type="button" class="btn btn-primary" id="start-session">Start a session</button>
+        </div>
 
-      <section class="panel" id="feedback-panel" hidden>
-        <h2 class="panel-title">Quick question</h2>
-        <div id="feedback-body"></div>
-      </section>
+        <section class="panel" id="feedback-panel" hidden>
+          <h2 class="panel-title">Quick question</h2>
+          <div id="feedback-body"></div>
+        </section>
 
-      <section class="panel">
-        <h2 class="panel-title">Past sessions</h2>
-        <ul class="session-list" id="session-list"></ul>
-      </section>
+        <section class="panel">
+          <h2 class="panel-title">Past sessions</h2>
+          <ul class="session-list" id="session-list"></ul>
+        </section>
 
-    </main>
+      </main>
+
+    </div>
 
     <footer class="box footer">Footer (16 x 0.45)</footer>
 

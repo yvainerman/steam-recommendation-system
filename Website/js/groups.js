@@ -11,6 +11,7 @@ import {
 import { getDisplayName } from "./auth.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
+import { renderSidebar } from "./sidebar.js";
 
 // An invite link opened while logged out comes back here after sign-in
 requireLogin();
@@ -267,6 +268,7 @@ document.addEventListener("visibilitychange", () => {
 
 document.addEventListener("DOMContentLoaded", async () => {
   renderHeaderAccount();
+  renderSidebar();
 
   createBtn.addEventListener("click", startSession);
   document.getElementById("copy-link").addEventListener("click", copyLink);

@@ -2,6 +2,7 @@ import { getUser, getPastSessions } from "./api.js";
 import { getDisplayName } from "./auth.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
+import { renderSidebar } from "./sidebar.js";
 
 requireLogin();
 
@@ -101,6 +102,7 @@ function renderFeedback(latest) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   renderHeaderAccount();
+  renderSidebar();
 
   document.getElementById("start-session").addEventListener("click", () => {
     window.location.href = "groups.html";
