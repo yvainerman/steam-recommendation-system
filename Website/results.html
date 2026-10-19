@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recommendations</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="header">
+      <div class="header-top">
+        <div class="site-logo">Steam Recommendation</div>
+      </div>
+      <div class="header-mid">
+        <div class="box header-nav-icon"></div>
+        <nav class="header-nav">
+          <a href="index.html">HOME</a>
+          <a href="groups.html">GROUPS</a>
+          <a href="friends.html">FRIENDS</a>
+          <a href="games.html">GAMES</a>
+        </nav>
+        <div class="header-actions" id="header-actions"></div>
+      </div>
+      <div class="header-buffer"></div>
+    </header>
+
+    <main class="main-content results-page">
+
+      <!-- The "run recommender" step from the flowchart. Swapped out for the
+           results once scoring finishes -->
+      <section class="scoring" id="scoring">
+        <h1 class="section-title">Scoring games for your group</h1>
+        <div class="scoring-bar"><span class="scoring-fill"></span></div>
+        <p class="scoring-note" id="scoring-note">Comparing libraries and survey answers...</p>
+      </section>
+
+      <section id="results" hidden>
+        <div class="results-head">
+          <div>
+            <h1 class="section-title" id="results-title">Recommendations</h1>
+            <p class="results-meta" id="results-meta"></p>
+          </div>
+          <a class="btn btn-sm btn-muted" id="back-to-lobby" href="groups.html">Back to lobby</a>
+        </div>
+
+        <ol class="results-list" id="results-list"></ol>
+
+        <p class="results-note" id="results-note"></p>
+      </section>
+
+      <p class="results-status" id="results-status" hidden></p>
+
+    </main>
+
+    <footer class="box footer">Footer</footer>
+
+  </div>
+  <script type="module" src="js/results.js"></script>
+</body>
+
+</html>

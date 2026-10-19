@@ -253,7 +253,7 @@ function goToRecommendations() {
   )) {
     return;
   }
-  window.location.href = `games.html?session=${encodeURIComponent(current.id)}`;
+  window.location.href = `results.html?session=${encodeURIComponent(current.id)}`;
 }
 
 document.addEventListener("visibilitychange", () => {
