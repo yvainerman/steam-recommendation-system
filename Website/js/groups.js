@@ -1,11 +1,13 @@
 import {
   USE_MOCK,
+  SESSION_CAPACITY,
   getAuthSession,
   getUser,
   getPlaySession,
   createPlaySession,
   joinPlaySession,
   leavePlaySession,
+  closePlaySession,
   devToggleAllSurveysDone,
 } from "./api.js";
 import { getDisplayName } from "./auth.js";
@@ -28,6 +30,8 @@ let playSessionId = new URLSearchParams(window.location.search).get("session");
 let mySteamId = null;
 let current = null;
 let pollTimer = null;
+// Set once we're on our way out, so polling can't fire a second navigation
+let leaving = false;
 
 const loadingEl = document.getElementById("lobby-loading");
 const emptyEl = document.getElementById("lobby-empty");
@@ -43,6 +47,36 @@ const copyMsgEl = document.getElementById("copy-msg");
 const devPanelEl = document.getElementById("dev-panel");
 const friendPickerEl = document.getElementById("friend-picker");
 const createBtn = document.getElementById("create-session");
+const unavailableEl = document.getElementById("lobby-unavailable");
+const unavailableNoteEl = document.getElementById("unavailable-note");
+
+function resultsUrl(id) {
+  return `results.html?session=${encodeURIComponent(id)}`;
+}
+
+// Why an invite link won't let this user in, or null if it will. Someone
+// already in the session always gets back in, full or not
+function blockedReason(session) {
+  const members = Array.isArray(session.members) ? session.members : [];
+  if (members.some((m) => m.steamId === mySteamId)) return null;
+  if (session.status === "closed" || session.status === "complete") {
+    return "This session has already finished.";
+  }
+  if (members.length >= (session.capacity || SESSION_CAPACITY)) {
+    return `This session is full (${members.length} of ${session.capacity || SESSION_CAPACITY} players).`;
+  }
+  return null;
+}
+
+function showUnavailable(reason) {
+  stopPolling();
+  loadingEl.hidden = true;
+  emptyEl.hidden = true;
+  lobbyEl.hidden = true;
+  devPanelEl.hidden = true;
+  unavailableNoteEl.textContent = reason;
+  unavailableEl.hidden = false;
+}
 
 function selectedFriendIds() {
   return [...friendPickerEl.querySelectorAll("input:checked")].map(
@@ -144,6 +178,15 @@ function buildMember(member, hostSteamId) {
 }
 
 function render() {
+  // The host closing the lobby is what ends it for everyone, so whoever is
+  // still sitting here gets taken to the results
+  if (current.status === "complete" && !leaving) {
+    leaving = true;
+    stopPolling();
+    window.location.href = resultsUrl(current.id);
+    return;
+  }
+
   const members = Array.isArray(current.members) ? current.members : [];
   const isHost = current.hostSteamId === mySteamId;
   const me = members.find((m) => m.steamId === mySteamId);
@@ -244,7 +287,7 @@ async function leaveSession() {
   window.location.href = "dashboard.html";
 }
 
-function goToRecommendations() {
+async function goToRecommendations() {
   const members = Array.isArray(current.members) ? current.members : [];
   const allDone = members.length > 0 && members.every((m) => m.surveyDone);
 
@@ -253,7 +296,20 @@ function goToRecommendations() {
   )) {
     return;
   }
-  window.location.href = `results.html?session=${encodeURIComponent(current.id)}`;
+
+  leaving = true;
+  stopPolling();
+
+  // Closing it is what pulls the rest of the group through to the results
+  if (current.hostSteamId === mySteamId) {
+    try {
+      await closePlaySession(current.id);
+    } catch (err) {
+      console.error("Could not close the session:", err);
+    }
+  }
+
+  window.location.href = resultsUrl(current.id);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -279,6 +335,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       devToggleAllSurveysDone();
       await refresh();
     });
+    // Stands in for the host closing the lobby from another browser
+    document.getElementById("dev-close").addEventListener("click", async () => {
+      if (!playSessionId) return;
+      await closePlaySession(playSessionId);
+      await refresh();
+    });
   }
 
   if (!playSessionId) {
@@ -291,6 +353,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     mySteamId = auth.steamId;
 
     current = await getPlaySession(playSessionId);
+
+    const blocked = blockedReason(current);
+    if (blocked) {
+      showUnavailable(blocked);
+      return;
+    }
+
     const alreadyIn = current.members.some((m) => m.steamId === mySteamId);
     if (!alreadyIn) {
       current = await joinPlaySession(playSessionId);

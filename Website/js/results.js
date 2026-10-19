@@ -1,4 +1,9 @@
-import { getAuthSession, getRecommendations } from "./api.js";
+import {
+  USE_MOCK,
+  getAuthSession,
+  getRecommendations,
+  devToggleNoMatches,
+} from "./api.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
@@ -95,7 +100,18 @@ function buildResult(game, memberCount) {
 
 function renderResults(data) {
   const list = document.getElementById("results-list");
+  const banner = document.getElementById("relaxed-banner");
   const results = Array.isArray(data.results) ? data.results : [];
+
+  // Say which filter was dropped, or the ranking looks like it ignored the
+  // group's answers
+  if (data.relaxedFilter) {
+    banner.textContent =
+      `No games matched every filter, so "${data.relaxedFilter}" was relaxed to fill this list.`;
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+  }
 
   document.getElementById("results-title").textContent =
     data.groupName ? `Picks for ${data.groupName}` : "Recommendations";
@@ -125,6 +141,49 @@ function fail(message) {
   status.textContent = message;
 }
 
+function showScoring(note) {
+  const scoring = document.getElementById("scoring");
+  document.getElementById("results").hidden = true;
+  document.getElementById("results-status").hidden = true;
+  document.getElementById("scoring-note").textContent = note;
+  scoring.hidden = false;
+}
+
+async function run(playSessionId) {
+  showScoring("Comparing libraries and survey answers...");
+
+  try {
+    // Both start now so the floor isn't added on top of the real wait
+    const [strict] = await Promise.all([
+      getRecommendations(playSessionId),
+      new Promise((resolve) => window.setTimeout(resolve, MIN_SCORING_MS)),
+    ]);
+
+    if (strict.results && strict.results.length > 0) {
+      renderResults(strict);
+      return;
+    }
+
+    // Nothing cleared the strict pass, so drop the softest filter and score
+    // again rather than showing the group an empty page
+    showScoring("No matches yet - relaxing the softest filter...");
+    const [relaxed] = await Promise.all([
+      getRecommendations(playSessionId, { relaxed: true }),
+      new Promise((resolve) => window.setTimeout(resolve, MIN_SCORING_MS)),
+    ]);
+
+    if (!relaxed.results || relaxed.results.length === 0) {
+      fail("No games worked for this group, even with the filters relaxed.");
+      return;
+    }
+
+    renderResults(relaxed);
+  } catch (err) {
+    console.error("Could not load recommendations:", err);
+    fail("Could not load recommendations for this session.");
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   renderHeaderAccount();
 
@@ -132,30 +191,31 @@ document.addEventListener("DOMContentLoaded", async () => {
   // results.html directly still works
   let playSessionId = new URLSearchParams(window.location.search).get("session");
 
-  try {
-    if (!playSessionId) {
+  if (!playSessionId) {
+    try {
       const auth = await getAuthSession();
       playSessionId = auth.activeGroupId;
-    }
-
-    document.getElementById("back-to-lobby").href =
-      `groups.html?session=${encodeURIComponent(playSessionId)}`;
-
-    // Both start now so the floor isn't added on top of the real wait
-    const [data] = await Promise.all([
-      getRecommendations(playSessionId),
-      new Promise((resolve) => window.setTimeout(resolve, MIN_SCORING_MS)),
-    ]);
-
-    if (!data.results || data.results.length === 0) {
-      // TODO: this is where "relax the softest filter" from the flowchart goes
-      fail("No games matched everyone. Try again with fewer filters.");
+    } catch (err) {
+      console.error("Could not work out which session to score:", err);
+      fail("Could not load recommendations for this session.");
       return;
     }
-
-    renderResults(data);
-  } catch (err) {
-    console.error("Could not load recommendations:", err);
-    fail("Could not load recommendations for this session.");
   }
+
+  document.getElementById("back-to-lobby").href =
+    `groups.html?session=${encodeURIComponent(playSessionId)}`;
+
+  if (USE_MOCK) {
+    const devPanel = document.getElementById("dev-panel");
+    devPanel.hidden = false;
+    document.getElementById("dev-no-matches").addEventListener("click", (event) => {
+      const on = devToggleNoMatches();
+      event.target.textContent = on
+        ? "Strict pass: empty (on)"
+        : "Force no matches";
+      run(playSessionId);
+    });
+  }
+
+  run(playSessionId);
 });

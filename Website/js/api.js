@@ -52,10 +52,43 @@ export function getLibrary() {
 // be saved and reused. A saved group would probably just be a play session with a name
 // TODO: decide how long a play session lives before it expires
 
+// TODO: confirm the real cap with the backend. The lobby only needs the number
+// to tell someone why an invite link won't let them in
+export const SESSION_CAPACITY = 6;
+
+// Fixed ids so an invite link can demo the "session unavailable" branch without
+// a backend: groups.html?session=ps_full and ?session=ps_closed
+const DEMO_SESSIONS = {
+  ps_full: { status: "waiting_for_surveys", fill: SESSION_CAPACITY },
+  ps_closed: { status: "closed", fill: 2 },
+};
+
+function buildDemoSession(playSessionId) {
+  const { status, fill } = DEMO_SESSIONS[playSessionId];
+  return {
+    id: playSessionId,
+    hostSteamId: "76561190000000099",
+    createdAt: new Date().toISOString(),
+    status,
+    capacity: SESSION_CAPACITY,
+    members: Array.from({ length: fill }, (_, i) => ({
+      steamId: `765611900000001${i}`,
+      displayName: `Player${i + 1}`,
+      avatarUrl: "assets/avatar-placeholder.svg",
+      surveyDone: true,
+    })),
+  };
+}
+
 export async function getPlaySession(playSessionId) {
   if (!USE_MOCK) {
     return loadJSON(`${API_BASE}/play-sessions/${playSessionId}`);
   }
+
+  if (DEMO_SESSIONS[playSessionId]) {
+    return buildDemoSession(playSessionId);
+  }
+
   // A session the user just created lives in localStorage; play-session.json is
   // the fallback so the lobby still renders from a cold start
   const stored = readMockSession();
@@ -63,7 +96,7 @@ export async function getPlaySession(playSessionId) {
     stored && stored.id === playSessionId
       ? stored
       : await loadJSON(`${MOCK_BASE}/play-session.json`);
-  return applyDevOverrides(data);
+  return applyDevOverrides({ capacity: SESSION_CAPACITY, ...data });
 }
 
 export async function createPlaySession(memberSteamIds = []) {
@@ -81,6 +114,7 @@ export async function createPlaySession(memberSteamIds = []) {
     hostSteamId: auth.steamId,
     createdAt: new Date().toISOString(),
     status: "waiting_for_surveys",
+    capacity: SESSION_CAPACITY,
     members: [
       {
         steamId: auth.steamId,
@@ -109,6 +143,22 @@ export async function joinPlaySession(playSessionId) {
     return getPlaySession(playSessionId);
   }
   return send("POST", `/play-sessions/${playSessionId}/members`);
+}
+
+// The host closing the lobby is what sends every other member to the results,
+// so it's a state change on the session rather than a navigation
+export async function closePlaySession(playSessionId) {
+  if (!USE_MOCK) {
+    return send("POST", `/play-sessions/${playSessionId}/close`);
+  }
+
+  const stored = readMockSession();
+  if (stored && stored.id === playSessionId) {
+    stored.status = "complete";
+    writeMockSession(stored);
+  }
+  console.log("closePlaySession", { playSessionId });
+  return { ok: true, status: "complete" };
 }
 
 export async function leavePlaySession(playSessionId) {
@@ -152,13 +202,31 @@ export async function submitSurvey(playSessionId, answers) {
 
 // TODO: settle whether a recommended game has to be owned by every member or only
 // some of them. results[].ownedByMemberCount is there either way
-export function getRecommendations(playSessionId) {
-  return loadJSON(
-    endpoint(
-      "recommendations.json",
-      `/play-sessions/${playSessionId}/recommendations`
-    )
-  );
+//
+// A strict first pass can come back empty, so the caller retries with
+// relaxed=true. Whichever side ends up doing the relaxing, the response names
+// the filter it dropped in relaxedFilter and the frontend just reports it
+export async function getRecommendations(playSessionId, { relaxed = false } = {}) {
+  if (!USE_MOCK) {
+    const query = relaxed ? "?relaxed=true" : "";
+    return loadJSON(
+      `${API_BASE}/play-sessions/${playSessionId}/recommendations${query}`
+    );
+  }
+
+  const data = await loadJSON(`${MOCK_BASE}/recommendations.json`);
+
+  if (forceNoMatches && !relaxed) {
+    console.log("getRecommendations", { playSessionId, relaxed, results: 0 });
+    return { ...data, results: [] };
+  }
+
+  // Dropping "owned by everyone" is the softest filter we have: the lower-ranked
+  // picks are the ones not everybody owns
+  if (relaxed) {
+    return { ...data, relaxedFilter: "owned by everyone" };
+  }
+  return data;
 }
 
 export function getPastSessions() {
@@ -213,6 +281,15 @@ let forceAllSurveysDone = false;
 export function devToggleAllSurveysDone() {
   forceAllSurveysDone = !forceAllSurveysDone;
   return forceAllSurveysDone;
+}
+
+// Makes the strict pass come back empty so the "relax the softest filter"
+// branch can be shown on demand
+let forceNoMatches = false;
+
+export function devToggleNoMatches() {
+  forceNoMatches = !forceNoMatches;
+  return forceNoMatches;
 }
 
 function applyDevOverrides(playSession) {

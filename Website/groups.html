@@ -42,6 +42,15 @@
         <p class="lobby-note" id="picker-note">Pick at least one friend.</p>
       </div>
 
+      <!-- The "session open + not full?" branch: an invite link that can't be used -->
+      <div id="lobby-unavailable" hidden>
+        <h1 class="section-title">Session unavailable</h1>
+        <p class="lobby-note" id="unavailable-note"></p>
+        <div class="lobby-actions">
+          <a class="btn btn-primary" href="index.html">Go to main page</a>
+        </div>
+      </div>
+
       <div id="lobby" hidden>
         <div class="lobby-head">
           <div>
@@ -68,6 +77,7 @@
       <div class="dev-panel" id="dev-panel" hidden>
         <span class="dev-label">Dev only</span>
         <button type="button" class="btn btn-sm btn-muted" id="dev-toggle">Toggle all surveys done</button>
+        <button type="button" class="btn btn-sm btn-muted" id="dev-close">Close as host</button>
       </div>
 
     </main>

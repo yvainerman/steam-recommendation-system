@@ -1175,3 +1175,14 @@ body {
 .friend-private {
   color: #67707b;
 }
+
+/* Amber rather than red: a relaxed filter is a caveat, not an error */
+.relaxed-banner {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #e3a33a;
+  background: rgba(227, 163, 58, 0.08);
+  color: #e3a33a;
+  font-size: 13px;
+  line-height: 1.5;
+}
