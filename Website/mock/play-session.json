@@ -7,25 +7,25 @@
     {
       "steamId": "76561190000000001",
       "displayName": "PlaceholderUser",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-58410a5a-2000d.png",
       "surveyDone": true
     },
     {
       "steamId": "76561190000000002",
       "displayName": "FriendOne",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20002.png",
       "surveyDone": true
     },
     {
       "steamId": "76561190000000003",
       "displayName": "FriendTwo",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20003.png",
       "surveyDone": false
     },
     {
       "steamId": "76561190000000004",
       "displayName": "FriendThree",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20004.png",
       "surveyDone": false
     }
   ]

@@ -315,18 +315,6 @@ body {
   margin-left: auto;
 }
 
-.account-link {
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-decoration: none;
-}
-
-.account-link:hover {
-  text-decoration: underline;
-}
-
 /* ---------- login modal ---------- */
 
 .modal {
@@ -1622,7 +1610,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 /* The line fills whatever the title and the right-hand item leave behind */
@@ -1648,15 +1636,21 @@ body {
 
 /* Dim until there is somewhere to scroll in that direction */
 .shelf-arrow {
-  width: 24px;
-  height: 24px;
+  /* Box stays a comfortable hit target even though the glyph is small */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  top: -2px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
   color: var(--text-dim);
   font: inherit;
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1;
   cursor: default;
 }
@@ -1920,4 +1914,165 @@ body {
 /* The art-less fallback tile needs the lead card's dimensions too */
 .lead-art.art-fallback {
   font-size: 42px;
+}
+
+/* ---------- on sale shelf ---------- */
+
+/* The client's discount flag: bright green on a dark green block */
+.sale-badge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 6px;
+  background: #4c6b22;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sale-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sale-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sale-was {
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+.sale-now {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- sale lead card ---------- */
+
+.sale-badge-lead {
+  padding: 5px 9px;
+  font-size: 15px;
+}
+
+/* Sits under the game name in the lead strip, explaining the pick */
+.lead-reason {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 11px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- account menu ---------- */
+
+.account {
+  position: relative;
+}
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-trigger:hover,
+.account-trigger[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-head);
+}
+
+.account-avatar {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--bg-deep);
+  object-fit: cover;
+}
+
+.account-caret {
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+/* Hangs below the trigger, right-aligned so it never runs off the edge */
+.account-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 170px;
+  padding: 4px 0;
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.account-menu-item {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-menu-item:hover {
+  background: var(--bg-raised);
+  color: var(--text-head);
+}
+
+.account-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
+}
+
+.account-menu-out {
+  color: var(--text-dim);
+}
+
+/* Member faces on a group card */
+.group-faces {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.group-face {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--bg-deep);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  object-fit: cover;
+}
+
+.group-face-more {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 700;
 }

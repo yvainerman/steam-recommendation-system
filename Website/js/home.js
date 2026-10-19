@@ -1,6 +1,7 @@
 import {
   getAuthSession,
   getActivePlaySession,
+  getLibrary,
   getPastSessions,
   getRecommendations,
 } from "./api.js";
@@ -170,10 +171,168 @@ function buildLeadCard(game, data) {
   return li;
 }
 
+// A game is only a deal worth showing if somebody in the group still needs to
+// buy it, so anything everyone already owns is left out
+function buildSaleCard(game) {
+  const li = document.createElement("li");
+  li.className = "shelf-card";
+
+  const link = document.createElement("a");
+  link.className = "shelf-card-link overlap-link";
+  link.href = `${STEAM_STORE}${game.appId}/`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.title = game.name;
+
+  const badge = document.createElement("span");
+  badge.className = "sale-badge";
+  badge.textContent = `-${game.price.discountPercent}%`;
+
+  const foot = document.createElement("div");
+  foot.className = "overlap-owned sale-foot";
+
+  const price = document.createElement("span");
+  price.className = "sale-price";
+
+  const was = document.createElement("s");
+  was.className = "sale-was";
+  was.textContent = `$${game.price.original.toFixed(2)}`;
+
+  const now = document.createElement("span");
+  now.className = "sale-now";
+  now.textContent = `$${game.price.current.toFixed(2)}`;
+
+  price.append(was, now);
+  foot.append(price);
+  link.append(
+    artFor(appAsPortrait(game.appId, game.name), "overlap-art"),
+    badge,
+    foot
+  );
+  li.append(link);
+  return li;
+}
+
+// Counts how many games in the user's library carry each genre, so a tag can
+// be ranked by how much they actually play it
+function genreWeights(games) {
+  const weights = new Map();
+  for (const game of games) {
+    for (const genre of game.genres || []) {
+      weights.set(genre, (weights.get(genre) || 0) + 1);
+    }
+  }
+  return weights;
+}
+
+function reasonFor(game, weights) {
+  const matches = (game.tags || [])
+    .filter((tag) => weights.has(tag))
+    .sort((a, b) => weights.get(b) - weights.get(a))
+    .slice(0, 2);
+
+  if (matches.length === 0) {
+    return `Scored ${game.matchScore}% for your group`;
+  }
+  if (matches.length === 1) {
+    return `Because you play ${matches[0]} games`;
+  }
+  return `Because you play ${matches[0]} and ${matches[1]} games`;
+}
+
+// The deepest discount leads at 305x225, with the reason it suits this user in
+// the strip below the art
+function buildSaleLead(game, weights) {
+  const li = document.createElement("li");
+  li.className = "shelf-card shelf-card-lead";
+
+  const link = document.createElement("a");
+  link.className = "shelf-card-link lead-link";
+  link.href = `${STEAM_STORE}${game.appId}/`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  const badge = document.createElement("span");
+  badge.className = "sale-badge sale-badge-lead";
+  badge.textContent = `-${game.price.discountPercent}%`;
+
+  const strip = document.createElement("div");
+  strip.className = "lead-owners";
+
+  const wash = document.createElement("div");
+  wash.className = "lead-owners-art";
+  wash.style.backgroundImage = `url("${steamHeaderArt(game.appId)}")`;
+
+  const shade = document.createElement("div");
+  shade.className = "lead-owners-shade";
+
+  const body = document.createElement("div");
+  body.className = "lead-owners-body";
+
+  const title = document.createElement("div");
+  title.className = "lead-owners-label";
+  title.textContent = game.name;
+
+  const why = document.createElement("div");
+  why.className = "lead-reason";
+  why.textContent = reasonFor(game, weights);
+
+  const price = document.createElement("div");
+  price.className = "sale-price";
+
+  const was = document.createElement("s");
+  was.className = "sale-was";
+  was.textContent = `$${game.price.original.toFixed(2)}`;
+
+  const now = document.createElement("span");
+  now.className = "sale-now";
+  now.textContent = `$${game.price.current.toFixed(2)}`;
+
+  price.append(was, now);
+  body.append(title, why, price);
+  strip.append(wash, shade, body);
+  link.append(artFor(appAsGame(game.appId, game.name), "lead-art"), badge, strip);
+  li.append(link);
+  return li;
+}
+
+function renderSale(data, library) {
+  const results = Array.isArray(data.results) ? data.results : [];
+
+  const deals = results
+    .filter(
+      (game) =>
+        game.price &&
+        game.price.discountPercent > 0 &&
+        game.price.current > 0 &&
+        game.ownedByMemberCount < data.memberCount
+    )
+    .sort((a, b) => b.price.discountPercent - a.price.discountPercent)
+    .slice(0, 20);
+
+  if (deals.length === 0) return;
+
+  const weights = genreWeights(library);
+  const [first, ...rest] = deals;
+  const lead = buildSaleLead(first, weights);
+
+  document.getElementById("sale-row").replaceChildren(
+    lead,
+    ...rest.map(buildSaleCard)
+  );
+
+  document.getElementById("sale-shelf").hidden = false;
+
+  wireShelf(
+    document.getElementById("sale-row"),
+    document.getElementById("sale-prev"),
+    document.getElementById("sale-next"),
+    document.getElementById("sale-edge")
+  );
+}
+
 // Games the group already shares, which is the whole premise of the site
-async function renderOverlap() {
-  const auth = await getAuthSession();
-  const data = await getRecommendations(auth.activeGroupId);
+function renderOverlap(data) {
   const results = Array.isArray(data.results) ? data.results : [];
 
   // Only worth showing when more than one person has it. The row scrolls, so
@@ -208,6 +367,17 @@ async function renderOverlap() {
   );
 }
 
+// One request feeds both recommendation shelves
+async function renderRecommendationShelves() {
+  const auth = await getAuthSession();
+  const [data, library] = await Promise.all([
+    getRecommendations(auth.activeGroupId),
+    getLibrary().then((lib) => lib.games || []).catch(() => []),
+  ]);
+  renderOverlap(data);
+  renderSale(data, library);
+}
+
 /* ---------- my groups ---------- */
 
 function buildGroupCard(group) {
@@ -229,6 +399,36 @@ function buildGroupCard(group) {
     `${group.memberCount} players - last played ${formatDate(group.playedAt)}`;
 
   link.append(name, meta);
+
+  // Faces rather than just a number, so a group is recognisable at a glance
+  const members = Array.isArray(group.members) ? group.members : [];
+  if (members.length > 0) {
+    const faces = document.createElement("div");
+    faces.className = "group-faces";
+
+    // Past a handful the row gets crowded, so the rest become a +N
+    const SHOWN = 5;
+    for (const member of members.slice(0, SHOWN)) {
+      const avatar = document.createElement("img");
+      avatar.className = "group-face";
+      avatar.src = member.avatarUrl || "assets/avatar-placeholder.svg";
+      avatar.alt = "";
+      avatar.title = member.displayName;
+      avatar.addEventListener("error", () => {
+        avatar.src = "assets/avatar-placeholder.svg";
+      });
+      faces.append(avatar);
+    }
+
+    if (members.length > SHOWN) {
+      const more = document.createElement("span");
+      more.className = "group-face-more";
+      more.textContent = `+${members.length - SHOWN}`;
+      faces.append(more);
+    }
+
+    link.append(faces);
+  }
 
   if (group.topPick) {
     const pick = document.createElement("div");
@@ -294,8 +494,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderResume().catch((err) =>
     console.error("Could not check for an open session:", err)
   );
-  renderOverlap().catch((err) =>
-    console.error("Could not load the shared games shelf:", err)
+  renderRecommendationShelves().catch((err) =>
+    console.error("Could not load the recommendation shelves:", err)
   );
   renderGroups().catch((err) =>
     console.error("Could not load your groups:", err)

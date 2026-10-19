@@ -1,44 +1,44 @@
 {
   "steamId": "76561190000000001",
   "displayName": "PlaceholderUser",
-  "avatarUrl": "assets/avatar-placeholder.svg",
+  "avatarUrl": "assets/avatars/titles-58410a5a-2000d.png",
   "profileVisibility": "public",
   "libraryGameCount": 15,
   "friends": [
     {
       "steamId": "76561190000000002",
       "displayName": "FriendOne",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20002.png",
       "profileVisibility": "public"
     },
     {
       "steamId": "76561190000000003",
       "displayName": "FriendTwo",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20003.png",
       "profileVisibility": "public"
     },
     {
       "steamId": "76561190000000004",
       "displayName": "FriendThree",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20004.png",
       "profileVisibility": "private"
     },
     {
       "steamId": "76561190000000005",
       "displayName": "FriendFour",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20006.png",
       "profileVisibility": "public"
     },
     {
       "steamId": "76561190000000006",
       "displayName": "FriendFive",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20008.png",
       "profileVisibility": "public"
     },
     {
       "steamId": "76561190000000007",
       "displayName": "FriendSix",
-      "avatarUrl": "assets/avatar-placeholder.svg",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-21019.png",
       "profileVisibility": "private"
     }
   ]
