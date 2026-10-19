@@ -1,8 +1,14 @@
 import {
   USE_MOCK,
   SESSION_CAPACITY,
+  createGroup,
+  deleteGroup,
   getAuthSession,
+  getGroupHistory,
+  getGroups,
   getUser,
+  renameGroup,
+  setGroupMembers,
   getPlaySession,
   createPlaySession,
   joinPlaySession,
@@ -13,6 +19,8 @@ import {
 import { getDisplayName } from "./auth.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
+import { steamHeaderArt } from "./art.js";
+import { renderSidebar } from "./sidebar.js";
 
 // An invite link opened while logged out comes back here after sign-in
 requireLogin();
@@ -48,6 +56,8 @@ const devPanelEl = document.getElementById("dev-panel");
 const friendPickerEl = document.getElementById("friend-picker");
 const createBtn = document.getElementById("create-session");
 const unavailableEl = document.getElementById("lobby-unavailable");
+// Set when a saved group seeds the picker, so the session can carry its name
+let pickedGroup = null;
 const unavailableNoteEl = document.getElementById("unavailable-note");
 
 function resultsUrl(id) {
@@ -96,12 +106,20 @@ function buildFriendChoice(friend) {
   input.value = friend.steamId;
   input.addEventListener("change", () => {
     createBtn.disabled = selectedFriendIds().length === 0;
+    pickedGroup = null;
+    for (const card of document.querySelectorAll(".group-pick-main")) {
+      card.classList.remove("is-picked");
+      card.setAttribute("aria-pressed", "false");
+    }
   });
 
   const avatar = document.createElement("img");
   avatar.className = "member-avatar";
   avatar.src = friend.avatarUrl || "assets/avatar-placeholder.svg";
   avatar.alt = "";
+  avatar.addEventListener("error", () => {
+    avatar.src = "assets/avatar-placeholder.svg";
+  });
 
   const name = document.createElement("span");
   name.className = "member-name";
@@ -121,6 +139,470 @@ function buildFriendChoice(friend) {
   return li;
 }
 
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+// Checking a group's members is the point of this card: it seeds the picker
+// below so a regular group can be re-invited without hunting through friends
+function selectMembers(steamIds) {
+  const wanted = new Set(steamIds);
+  for (const input of friendPickerEl.querySelectorAll("input")) {
+    input.checked = wanted.has(input.value);
+  }
+  createBtn.disabled = selectedFriendIds().length === 0;
+}
+
+function groupSummary(group) {
+  const count = (group.members || []).length;
+  const players = `${count} ${count === 1 ? "player" : "players"}`;
+  if (!group.lastPlayedAt) return `${players} - not played yet`;
+  return `${players} - last played ${formatDate(group.lastPlayedAt)}`;
+}
+
+function buildGroupPick(group, onPick) {
+  const li = document.createElement("li");
+
+  const wrap = document.createElement("div");
+  wrap.className = "group-pick";
+
+  // The card itself selects; the gear edits. Separate buttons because one
+  // can't be nested inside the other
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "group-pick-main";
+  card.setAttribute("aria-pressed", "false");
+
+  const name = document.createElement("span");
+  name.className = "group-pick-name";
+  name.textContent = group.name || "Unnamed group";
+
+  const meta = document.createElement("span");
+  meta.className = "group-pick-meta";
+  meta.textContent = groupSummary(group);
+
+  card.append(name, meta);
+
+  const members = Array.isArray(group.members) ? group.members : [];
+  if (members.length > 0) {
+    const faces = document.createElement("span");
+    faces.className = "group-faces";
+
+    const SHOWN = 5;
+    for (const member of members.slice(0, SHOWN)) {
+      const avatar = document.createElement("img");
+      avatar.className = "group-face";
+      avatar.src = member.avatarUrl || "assets/avatar-placeholder.svg";
+      avatar.alt = "";
+      avatar.title = member.displayName;
+      avatar.addEventListener("error", () => {
+        avatar.src = "assets/avatar-placeholder.svg";
+      });
+      faces.append(avatar);
+    }
+
+    if (members.length > SHOWN) {
+      const more = document.createElement("span");
+      more.className = "group-face-more";
+      more.textContent = `+${members.length - SHOWN}`;
+      faces.append(more);
+    }
+
+    card.append(faces);
+  }
+
+  card.addEventListener("click", () => onPick(card, members, group));
+
+  const manage = document.createElement("button");
+  manage.type = "button";
+  manage.className = "group-pick-edit";
+  manage.title = `Manage ${group.name || "group"}`;
+  manage.setAttribute("aria-label", `Manage ${group.name || "group"}`);
+  manage.textContent = "⚙";
+  manage.addEventListener("click", () => openGroupModal(group));
+
+  wrap.append(card, manage);
+  li.append(wrap);
+  return li;
+}
+
+// Saved groups, newest activity first
+async function renderYourGroups() {
+  const list = document.getElementById("your-groups");
+
+  let groups = [];
+  try {
+    const data = await getGroups();
+    groups = Array.isArray(data.groups) ? data.groups : [];
+  } catch (err) {
+    console.error("Could not load your groups:", err);
+    return;
+  }
+
+  const empty = document.getElementById("your-groups-empty");
+  empty.hidden = groups.length > 0;
+
+  if (groups.length === 0) {
+    list.replaceChildren();
+    return;
+  }
+
+  function onPick(card, members, group) {
+    const picked = card.getAttribute("aria-pressed") === "true";
+
+    // One group at a time, so picking a second replaces the first
+    for (const other of list.querySelectorAll(".group-pick-main")) {
+      other.classList.remove("is-picked");
+      other.setAttribute("aria-pressed", "false");
+    }
+
+    if (picked) {
+      pickedGroup = null;
+      selectMembers([]);
+      return;
+    }
+
+    card.classList.add("is-picked");
+    card.setAttribute("aria-pressed", "true");
+    pickedGroup = { id: group.id, name: group.name };
+    // Whoever hosted is the account itself, so only the others go in the picker
+    selectMembers(
+      members.map((m) => m.steamId).filter((id) => id !== mySteamId)
+    );
+  }
+
+  list.replaceChildren(
+    ...groups
+      .sort((a, b) => (b.lastPlayedAt || "").localeCompare(a.lastPlayedAt || ""))
+      .map((group) => buildGroupPick(group, onPick))
+  );
+}
+
+
+/* ---------- managing a group ---------- */
+
+// The dialog edits a working copy, so Cancel really does discard everything
+let editing = null;
+
+const groupModal = document.getElementById("group-modal");
+const groupNameEl = document.getElementById("group-name");
+const groupStatsEl = document.getElementById("group-stats");
+const groupMembersEl = document.getElementById("group-members");
+const groupAddRow = document.getElementById("group-add-row");
+const groupAddInput = document.getElementById("group-add-input");
+const groupAddNote = document.getElementById("group-add-note");
+const friendOptions = document.getElementById("friend-options");
+const groupHistoryEl = document.getElementById("group-history");
+const groupHistoryBlock = document.getElementById("group-history-block");
+const groupErrorEl = document.getElementById("group-error");
+const groupDeleteBtn = document.getElementById("group-delete");
+
+function avatarFor(person) {
+  const avatar = document.createElement("img");
+  avatar.className = "member-avatar";
+  avatar.src = person.avatarUrl || "assets/avatar-placeholder.svg";
+  avatar.alt = "";
+  avatar.addEventListener("error", () => {
+    avatar.src = "assets/avatar-placeholder.svg";
+  });
+  return avatar;
+}
+
+function memberRow(person, action, label, className) {
+  const li = document.createElement("li");
+  li.className = "member-edit";
+
+  const name = document.createElement("span");
+  name.className = "member-name";
+  name.textContent = person.displayName || person.steamId;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `member-edit-btn ${className}`;
+  btn.textContent = label;
+  btn.setAttribute(
+    "aria-label",
+    `${className === "is-add" ? "Add" : "Remove"} ${person.displayName || person.steamId}`
+  );
+  btn.addEventListener("click", () => action(person));
+
+  li.append(avatarFor(person), name, btn);
+  return li;
+}
+
+// The owner stays put: removing yourself from your own group is really a delete
+function ownerRow(person) {
+  const li = document.createElement("li");
+  li.className = "member-edit";
+
+  const name = document.createElement("span");
+  name.className = "member-name";
+  name.textContent = person.displayName || person.steamId;
+
+  const badge = document.createElement("span");
+  badge.className = "member-badge";
+  badge.textContent = "YOU";
+
+  li.append(avatarFor(person), name, badge);
+  return li;
+}
+
+function renderGroupEditor() {
+  const mine = new Set(editing.members.map((m) => m.steamId));
+
+  groupMembersEl.replaceChildren(
+    ...editing.members.map((person) =>
+      person.steamId === editing.ownerSteamId
+        ? ownerRow(person)
+        : memberRow(person, removeMember, "\u00d7", "is-remove")
+    )
+  );
+
+  // Whoever is left is what the field will autofill from
+  const candidates = editing.roster.filter((p) => !mine.has(p.steamId));
+  friendOptions.replaceChildren(
+    ...candidates.map((person) => {
+      const option = document.createElement("option");
+      option.value = person.displayName || person.steamId;
+      return option;
+    })
+  );
+
+  document.getElementById("group-add-toggle").disabled = candidates.length === 0;
+}
+
+function showAddNote(message) {
+  groupAddNote.textContent = message;
+  groupAddNote.hidden = !message;
+}
+
+function closeAddFriend() {
+  groupAddRow.hidden = true;
+  groupAddInput.value = "";
+  showAddNote("");
+}
+
+// Matches what was typed against the friends not already in the group
+function addTypedFriend() {
+  const typed = groupAddInput.value.trim().toLowerCase();
+  if (!typed) {
+    showAddNote("Type a friend's name.");
+    return;
+  }
+
+  const mine = new Set(editing.members.map((m) => m.steamId));
+  const match = editing.roster.find(
+    (person) =>
+      !mine.has(person.steamId) &&
+      (person.displayName || "").toLowerCase() === typed
+  );
+
+  if (!match) {
+    const already = editing.roster.find(
+      (person) => (person.displayName || "").toLowerCase() === typed
+    );
+    showAddNote(
+      already ? `${already.displayName} is already in this group.` : "No friend by that name."
+    );
+    return;
+  }
+
+  addMember(match);
+  // Straight back to an empty field, ready for the next name
+  groupAddInput.value = "";
+  showAddNote("");
+  groupAddInput.focus();
+}
+
+function addMember(person) {
+  editing.members = [...editing.members, person];
+  renderGroupEditor();
+}
+
+function removeMember(person) {
+  editing.members = editing.members.filter((m) => m.steamId !== person.steamId);
+  renderGroupEditor();
+}
+
+function showGroupError(message) {
+  groupErrorEl.textContent = message;
+  groupErrorEl.hidden = !message;
+}
+
+function emptyHistoryRow() {
+  const li = document.createElement("li");
+  li.className = "history-empty";
+  li.textContent = "No games played with this group yet.";
+  return li;
+}
+
+function historyRow(session) {
+  const li = document.createElement("li");
+  li.className = "history-row";
+
+  if (session.topPick) {
+    const art = document.createElement("img");
+    art.className = "history-art";
+    art.src = steamHeaderArt(session.topPick.appId);
+    art.alt = "";
+    art.loading = "lazy";
+    art.addEventListener("error", () => {
+      art.src = "assets/game-placeholder.svg";
+    });
+    li.append(art);
+  }
+
+  const left = document.createElement("div");
+  left.className = "history-body";
+
+  const game = document.createElement("div");
+  game.className = "history-game";
+  game.textContent = session.topPick ? session.topPick.name : "No pick recorded";
+
+  const when = document.createElement("div");
+  when.className = "history-meta";
+  when.textContent = `${formatDate(session.playedAt)} - ${session.memberCount} players`;
+
+  left.append(game, when);
+  li.append(left);
+
+  if (session.topPick) {
+    const score = document.createElement("span");
+    score.className = "match";
+    score.textContent = `${session.topPick.matchScore}%`;
+    li.append(score);
+  }
+
+  return li;
+}
+
+async function renderGroupHistory(groupId) {
+  // A group being created has nothing to show yet
+  if (!groupId) {
+    groupHistoryBlock.hidden = true;
+    return;
+  }
+
+  try {
+    const { sessions } = await getGroupHistory(groupId);
+    groupHistoryEl.replaceChildren(
+      ...(sessions && sessions.length > 0
+        ? sessions.map(historyRow)
+        : [emptyHistoryRow()])
+    );
+    groupHistoryBlock.hidden = false;
+  } catch (err) {
+    console.error("Could not load the group history:", err);
+    groupHistoryBlock.hidden = true;
+  }
+}
+
+// Called with a group to edit it, or with nothing to create one
+async function openGroupModal(group) {
+  const creating = !group;
+
+  let me = null;
+  let roster = [];
+  try {
+    const user = await getUser();
+    me = {
+      steamId: user.steamId,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
+    };
+    roster = (user.friends || []).map((f) => ({
+      steamId: f.steamId,
+      displayName: f.displayName,
+      avatarUrl: f.avatarUrl,
+    }));
+  } catch (err) {
+    console.error("Could not load your friends:", err);
+  }
+
+  editing = {
+    id: creating ? null : group.id,
+    ownerSteamId: creating ? me && me.steamId : group.ownerSteamId,
+    members: creating ? [me].filter(Boolean) : [...(group.members || [])],
+    roster,
+  };
+
+  document.getElementById("group-modal-title").textContent = creating
+    ? "New group"
+    : "Manage group";
+  groupNameEl.value = creating ? "" : group.name || "";
+  groupNameEl.placeholder = creating ? "Friday night crew" : "";
+
+  groupStatsEl.textContent = creating
+    ? "Pick a name and who is in it. Both can change later."
+    : `Played ${group.timesPlayed} ${group.timesPlayed === 1 ? "time" : "times"}` +
+      (group.lastPick ? ` - last pick ${group.lastPick.name}` : "");
+
+  groupDeleteBtn.hidden = creating;
+  closeAddFriend();
+  showGroupError("");
+  renderGroupEditor();
+  await renderGroupHistory(editing.id);
+
+  groupModal.showModal();
+  groupNameEl.focus();
+}
+
+async function saveGroup() {
+  const name = groupNameEl.value.trim();
+  if (!name) {
+    showGroupError("Give the group a name.");
+    groupNameEl.focus();
+    return;
+  }
+  // A group of one is just you, and no session can be built from that
+  if (editing.members.length < 2) {
+    showGroupError("A group needs at least one other person.");
+    return;
+  }
+
+  const memberIds = editing.members.map((m) => m.steamId);
+
+  try {
+    if (editing.id) {
+      await renameGroup(editing.id, name);
+      await setGroupMembers(editing.id, memberIds);
+    } else {
+      await createGroup(
+        name,
+        memberIds.filter((id) => id !== editing.ownerSteamId)
+      );
+    }
+  } catch (err) {
+    console.error("Could not save the group:", err);
+    showGroupError("Could not save the group. Try again.");
+    return;
+  }
+
+  groupModal.close();
+  await renderYourGroups();
+}
+
+async function removeGroup() {
+  if (!editing.id) return;
+
+  const name = groupNameEl.value.trim() || "this group";
+  if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
+
+  try {
+    await deleteGroup(editing.id);
+  } catch (err) {
+    console.error("Could not delete the group:", err);
+    showGroupError("Could not delete the group. Try again.");
+    return;
+  }
+
+  groupModal.close();
+  await renderYourGroups();
+}
+
 async function showFriendPicker() {
   loadingEl.hidden = true;
   emptyEl.hidden = false;
@@ -133,6 +615,7 @@ async function showFriendPicker() {
       document.getElementById("picker-note").textContent =
         "No friends found on your account.";
     }
+    await renderYourGroups();
   } catch (err) {
     console.error("Could not load your friends:", err);
     document.getElementById("picker-note").textContent =
@@ -170,8 +653,10 @@ function buildMember(member, hostSteamId) {
   }
 
   const status = document.createElement("span");
-  status.className = "member-status";
-  status.textContent = member.surveyDone ? "✅ done" : "⏳ waiting";
+  status.className = member.surveyDone
+    ? "member-status is-done"
+    : "member-status is-waiting";
+  status.textContent = member.surveyDone ? "Survey done" : "Waiting";
   li.append(status);
 
   return li;
@@ -197,8 +682,9 @@ function render() {
   emptyEl.hidden = true;
   lobbyEl.hidden = false;
 
-  titleEl.textContent = `Group session ${current.id}`;
+  titleEl.textContent = current.groupName || "Group session";
   statusEl.textContent = STATUS_TEXT[current.status] || current.status || "";
+  document.getElementById("lobby-id").textContent = `Session ${current.id}`;
 
   memberListEl.replaceChildren(
     ...members.map((m) => buildMember(m, current.hostSteamId))
@@ -263,7 +749,7 @@ async function startSession() {
 
   createBtn.disabled = true;
   try {
-    const created = await createPlaySession(invited);
+    const created = await createPlaySession(invited, pickedGroup);
     window.location.href = `groups.html?session=${encodeURIComponent(created.id)}`;
   } catch (err) {
     console.error("Could not start a session:", err);
@@ -323,8 +809,35 @@ document.addEventListener("visibilitychange", () => {
 
 document.addEventListener("DOMContentLoaded", async () => {
   renderHeaderAccount();
+  renderSidebar();
 
   createBtn.addEventListener("click", startSession);
+
+  // Group dialog
+  document.getElementById("group-save").addEventListener("click", saveGroup);
+  groupDeleteBtn.addEventListener("click", removeGroup);
+  document.getElementById("group-cancel").addEventListener("click", () => {
+    groupModal.close();
+  });
+  document.getElementById("new-group").addEventListener("click", () => {
+    openGroupModal(null);
+  });
+
+  document.getElementById("group-add-toggle").addEventListener("click", () => {
+    groupAddRow.hidden = !groupAddRow.hidden;
+    showAddNote("");
+    if (!groupAddRow.hidden) groupAddInput.focus();
+  });
+
+  document.getElementById("group-add-confirm").addEventListener("click", addTypedFriend);
+
+  groupAddInput.addEventListener("keydown", (event) => {
+    // Enter would otherwise submit nothing, since the dialog has no form
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addTypedFriend();
+    }
+  });
   document.getElementById("copy-link").addEventListener("click", copyLink);
   getRecsBtn.addEventListener("click", goToRecommendations);
   leaveBtn.addEventListener("click", leaveSession);
@@ -344,6 +857,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (!playSessionId) {
+    // Needed so a group card can tell the account apart from its friends
+    try {
+      const auth = await getAuthSession();
+      mySteamId = auth.steamId;
+    } catch (err) {
+      console.error("Could not read the session:", err);
+    }
     await showFriendPicker();
     return;
   }

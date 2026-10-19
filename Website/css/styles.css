@@ -212,6 +212,8 @@ body {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   background: var(--bg-app);
   color: var(--text);
 }
@@ -318,6 +320,8 @@ body {
 /* ---------- login modal ---------- */
 
 .modal {
+  /* Puts back the centring the `* { margin: 0 }` reset strips off */
+  margin: auto;
   width: min(420px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--line);
@@ -410,6 +414,8 @@ body {
 }
 
 .band {
+  /* Grows into the leftover space on a short page, never shrinks on a long one */
+  flex: 1 0 auto;
   padding-bottom: 40px;
 }
 
@@ -736,24 +742,31 @@ body {
 /* ---------- group session lobby ---------- */
 
 .lobby-page {
-  padding: 32px 40px;
+  padding: 28px 40px 48px 20px;
 }
 
 .lobby-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
+}
+
+.lobby-head::after {
+  content: "";
+  order: 1;
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--text-dim);
 }
 
 .lobby-meta {
-  margin-top: -16px;
   color: var(--text-dim);
   font-size: 13px;
 }
 
 .lobby-copy {
+  order: 2;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -778,16 +791,18 @@ body {
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--bg-panel);
-  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
 }
 
 .member-avatar {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border: 1px solid var(--line);
+  border-radius: 2px;
   background: var(--bg-deep);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
   object-fit: cover;
 }
 
@@ -799,8 +814,9 @@ body {
 
 .member-badge {
   padding: 2px 6px;
+  border-radius: 2px;
   background: var(--accent);
-  color: var(--bg-deep);
+  color: var(--text-head);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -808,8 +824,21 @@ body {
 
 .member-status {
   margin-left: auto;
-  color: var(--text);
-  font-size: 13px;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-status.is-done {
+  background: rgba(164, 208, 7, 0.14);
+  color: var(--green);
+}
+
+.member-status.is-waiting {
+  background: rgba(103, 112, 123, 0.18);
+  color: var(--text-dim);
 }
 
 .lobby-actions {
@@ -838,8 +867,21 @@ body {
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--bg-panel);
-  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+  transition: background-color 120ms ease;
+}
+
+.friend-choice:hover,
+.friend-choice:focus-within {
+  background: var(--bg-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friend-choice {
+    transition: none;
+  }
 }
 
 .friend-label {
@@ -1636,12 +1678,9 @@ body {
 
 /* Dim until there is somewhere to scroll in that direction */
 .shelf-arrow {
-  /* Box stays a comfortable hit target even though the glyph is small */
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  top: -2px;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -1649,10 +1688,15 @@ body {
   border-radius: var(--radius);
   background: transparent;
   color: var(--text-dim);
-  font: inherit;
-  font-size: 16px;
-  line-height: 1;
   cursor: default;
+}
+
+/* An SVG rather than a text glyph, so the chevron is centred by its geometry
+   instead of by font metrics. It runs past the button, which stays the hit target */
+.shelf-chevron {
+  display: block;
+  width: 34px;
+  height: 34px;
 }
 
 .shelf-arrow.is-live {
@@ -2075,4 +2119,323 @@ body {
   color: var(--text-dim);
   font-size: 11px;
   font-weight: 700;
+}
+
+/* ---------- ruled section heading ----------
+   Same row the home shelves use, for pages that head a block of content
+   rather than a scrolling row */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-head::after {
+  content: "";
+  order: 1;
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--text-dim);
+}
+
+/* Anything other than the title sits to the right of the rule */
+.section-head > :not(.section-title) {
+  order: 2;
+  flex-shrink: 0;
+}
+
+.section-head .section-title {
+  flex-shrink: 0;
+  margin-bottom: 0;
+  font-size: 15px;
+}
+
+/* The lobby's own heading row keeps the copy-link button on the right */
+.lobby-head {
+  margin-bottom: 20px;
+}
+
+.lobby-head .section-title {
+  margin-bottom: 2px;
+}
+
+.member-list,
+.friend-picker {
+  max-width: 560px;
+}
+
+/* ---------- saved groups on the lobby page ---------- */
+
+.group-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 28px;
+  list-style: none;
+}
+
+.group-pick {
+  position: relative;
+  display: flex;
+  width: 260px;
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+  transition: background-color 120ms ease;
+}
+
+.group-pick:hover {
+  background: var(--bg-hover);
+}
+
+.group-pick-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Picked groups carry the accent, since the selection drives the picker below */
+.group-pick:has(.group-pick-main.is-picked) {
+  background: var(--bg-hover);
+  box-shadow: var(--shadow), inset 0 0 0 2px var(--accent);
+}
+
+.group-pick-edit {
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 30px;
+  height: 30px;
+  margin: 6px 6px 0 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.group-pick-edit:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-head);
+}
+
+.group-pick-name {
+  color: var(--text-head);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.group-pick-meta {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.group-pick .group-faces {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group-pick {
+    transition: none;
+  }
+}
+
+/* ---------- group management dialog ---------- */
+
+.modal-wide {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.modal-section .section-head {
+  margin-bottom: 10px;
+}
+
+.modal-section .section-title {
+  font-size: 13px;
+}
+
+.member-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.member-edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--bg-deep);
+}
+
+.member-edit .member-avatar {
+  width: 26px;
+  height: 26px;
+}
+
+.member-edit .member-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.member-edit .member-badge {
+  margin-left: auto;
+}
+
+/* Round +/x control at the end of each row */
+.member-edit-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.member-edit-btn.is-add:hover {
+  background: var(--accent);
+  color: var(--text-head);
+}
+
+.member-edit-btn.is-remove:hover {
+  background: #a33a3a;
+  color: var(--text-head);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--bg-deep);
+}
+
+.history-art {
+  width: 64px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--bg-app);
+  object-fit: cover;
+}
+
+.history-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-game {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-head);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.history-meta {
+  margin-top: 2px;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.history-empty {
+  padding: 8px 10px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.modal-error {
+  color: #ff6b6b;
+  font-size: 12px;
+}
+
+/* Pushes Cancel and Save away from the destructive action */
+.modal-spacer {
+  flex: 1;
+}
+
+.modal-actions {
+  align-items: center;
+}
+
+.btn-danger {
+  background: transparent;
+  color: #d26a6a;
+  box-shadow: inset 0 0 0 1px rgba(210, 106, 106, 0.5);
+}
+
+.btn-danger:hover {
+  background: rgba(210, 106, 106, 0.15);
+  color: #ff8a8a;
+}
+
+/* Add-a-friend field, revealed by its button */
+.add-friend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.add-friend-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.add-friend-row .field-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+/* The native dropdown arrow only shows on focus in some browsers, so the
+   field says what it does */
+.add-friend-row .field-input::placeholder {
+  color: var(--text-dim);
+}
+
+/* Session id under the lobby's group name: there when you need it to share,
+   quiet when you don't */
+.lobby-id {
+  margin-top: 2px;
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }

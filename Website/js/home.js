@@ -1,8 +1,8 @@
 import {
   getAuthSession,
   getActivePlaySession,
+  getGroups,
   getLibrary,
-  getPastSessions,
   getRecommendations,
 } from "./api.js";
 import { appAsGame, appAsPortrait, artFor, steamHeaderArt } from "./art.js";
@@ -386,22 +386,26 @@ function buildGroupCard(group) {
 
   const link = document.createElement("a");
   link.className = "group-card-link";
-  // Opens the group's most recent session until saved groups exist
-  link.href = `groups.html?session=${encodeURIComponent(group.id)}`;
+  // Starting a session is what you came for, so the card opens the picker
+  link.href = "groups.html";
 
   const name = document.createElement("div");
   name.className = "group-card-name";
-  name.textContent = group.groupName || "Unnamed group";
+  name.textContent = group.name || "Unnamed group";
+
+  const members = Array.isArray(group.members) ? group.members : [];
 
   const meta = document.createElement("div");
   meta.className = "group-card-meta";
   meta.textContent =
-    `${group.memberCount} players - last played ${formatDate(group.playedAt)}`;
+    `${members.length} ${members.length === 1 ? "player" : "players"} - ` +
+    (group.lastPlayedAt
+      ? `last played ${formatDate(group.lastPlayedAt)}`
+      : "not played yet");
 
   link.append(name, meta);
 
   // Faces rather than just a number, so a group is recognisable at a glance
-  const members = Array.isArray(group.members) ? group.members : [];
   if (members.length > 0) {
     const faces = document.createElement("div");
     faces.className = "group-faces";
@@ -442,24 +446,15 @@ function buildGroupCard(group) {
 }
 
 async function renderGroups() {
-  const history = await getPastSessions();
-  const sessions = Array.isArray(history.sessions) ? history.sessions : [];
+  const data = await getGroups();
+  const groups = Array.isArray(data.groups) ? data.groups : [];
 
-  // A group appears once per session it played, so keep only its latest
-  const latest = new Map();
-  for (const session of sessions) {
-    const key = session.groupId || session.id;
-    const seen = latest.get(key);
-    if (!seen || session.playedAt > seen.playedAt) {
-      latest.set(key, session);
-    }
-  }
-
-  if (latest.size === 0) return;
+  if (groups.length === 0) return;
 
   document.getElementById("group-row").replaceChildren(
-    ...[...latest.values()]
-      .sort((a, b) => b.playedAt.localeCompare(a.playedAt))
+    // Most recently played first, with groups that have never played after
+    ...groups
+      .sort((a, b) => (b.lastPlayedAt || "").localeCompare(a.lastPlayedAt || ""))
       .map(buildGroupCard)
   );
 

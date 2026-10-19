@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Profile picture">
-  <rect width="64" height="64" fill="#5c8a3c"/>
-  <path d="M10 64c0-13 9-20 22-20s22 7 22 20z" fill="#e8b63c"/>
-  <circle cx="32" cy="10" r="5.5" fill="#1c1410"/><circle cx="32" cy="27" r="14" fill="#1c1410"/>
-  <circle cx="32" cy="29" r="12" fill="#8d5a3b"/>
-  <circle cx="27.5" cy="29" r="1.7" fill="#2b2b2b"/>
-  <circle cx="36.5" cy="29" r="1.7" fill="#2b2b2b"/>
-  <path d="M28 34.5a4.5 4.5 0 0 0 8 0" stroke="#2b2b2b" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-</svg>

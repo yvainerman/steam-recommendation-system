@@ -1,6 +1,8 @@
 {
   "id": "ps_abc123",
   "hostSteamId": "76561190000000001",
+  "groupId": "grp_001",
+  "groupName": "Groupname WOMM",
   "createdAt": "2026-09-22T18:00:00Z",
   "status": "waiting_for_surveys",
   "members": [

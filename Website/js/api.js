@@ -46,6 +46,154 @@ export function getLibrary() {
   return loadJSON(endpoint("library.json", "/me/games"));
 }
 
+/* ---------- saved groups ---------- */
+
+// A group is a named, reusable set of people. Play sessions reference one by
+// groupId, so renaming or editing a group doesn't disturb its history
+//
+// TODO: confirm with backend whether the stats below (timesPlayed, lastPlayedAt,
+// lastPick) come back on the group itself or have to be derived here
+
+export async function getGroups() {
+  if (!USE_MOCK) {
+    return loadJSON(`${API_BASE}/groups`);
+  }
+
+  const groups = await readMockGroups();
+  const { sessions } = await getPastSessions();
+  return { groups: groups.map((group) => withStats(group, sessions)) };
+}
+
+export async function getGroup(groupId) {
+  if (!USE_MOCK) {
+    return loadJSON(`${API_BASE}/groups/${groupId}`);
+  }
+
+  const groups = await readMockGroups();
+  const group = groups.find((g) => g.id === groupId);
+  if (!group) throw new Error(`No such group: ${groupId}`);
+
+  const { sessions } = await getPastSessions();
+  return withStats(group, sessions);
+}
+
+// What this group has played before, newest first
+export async function getGroupHistory(groupId) {
+  if (!USE_MOCK) {
+    return loadJSON(`${API_BASE}/groups/${groupId}/sessions`);
+  }
+
+  const { sessions } = await getPastSessions();
+  return {
+    sessions: sessions
+      .filter((session) => session.groupId === groupId)
+      .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
+  };
+}
+
+export async function createGroup(name, memberSteamIds = []) {
+  if (!USE_MOCK) {
+    return send("POST", "/groups", { name, memberSteamIds });
+  }
+
+  const [groups, roster] = await Promise.all([readMockGroups(), memberRoster()]);
+  const auth = await getAuthSession();
+
+  const created = {
+    id: `grp_${Math.random().toString(36).slice(2, 8)}`,
+    name: name || "New group",
+    ownerSteamId: auth.steamId,
+    createdAt: new Date().toISOString(),
+    // The owner is always in their own group, listed first
+    members: [auth.steamId, ...memberSteamIds.filter((id) => id !== auth.steamId)]
+      .map((id) => roster.get(id))
+      .filter(Boolean),
+  };
+
+  writeMockGroups([...groups, created]);
+  console.log("createGroup", created);
+  return created;
+}
+
+export async function renameGroup(groupId, name) {
+  if (!USE_MOCK) {
+    return send("PATCH", `/groups/${groupId}`, { name });
+  }
+
+  const groups = await readMockGroups();
+  const updated = groups.map((group) =>
+    group.id === groupId ? { ...group, name } : group
+  );
+  writeMockGroups(updated);
+  console.log("renameGroup", { groupId, name });
+  return updated.find((group) => group.id === groupId);
+}
+
+// Add and remove both go through one call, so the caller never has to diff
+export async function setGroupMembers(groupId, memberSteamIds) {
+  if (!USE_MOCK) {
+    return send("PUT", `/groups/${groupId}/members`, { memberSteamIds });
+  }
+
+  const [groups, roster] = await Promise.all([readMockGroups(), memberRoster()]);
+  const updated = groups.map((group) =>
+    group.id === groupId
+      ? {
+          ...group,
+          members: memberSteamIds.map((id) => roster.get(id)).filter(Boolean),
+        }
+      : group
+  );
+  writeMockGroups(updated);
+  console.log("setGroupMembers", { groupId, memberSteamIds });
+  return updated.find((group) => group.id === groupId);
+}
+
+export async function deleteGroup(groupId) {
+  if (!USE_MOCK) {
+    return send("DELETE", `/groups/${groupId}`);
+  }
+
+  const groups = await readMockGroups();
+  writeMockGroups(groups.filter((group) => group.id !== groupId));
+  console.log("deleteGroup", { groupId });
+  return { ok: true };
+}
+
+// Past sessions carry what a group actually played, so the counts are derived
+// rather than stored twice
+function withStats(group, sessions) {
+  const mine = sessions
+    .filter((session) => session.groupId === group.id)
+    .sort((a, b) => b.playedAt.localeCompare(a.playedAt));
+
+  return {
+    ...group,
+    timesPlayed: mine.length,
+    lastPlayedAt: mine.length > 0 ? mine[0].playedAt : null,
+    lastPick: mine.length > 0 ? mine[0].topPick : null,
+  };
+}
+
+// steamId -> {steamId, displayName, avatarUrl} for the account and its friends
+async function memberRoster() {
+  const user = await getUser();
+  const roster = new Map();
+  roster.set(user.steamId, {
+    steamId: user.steamId,
+    displayName: user.displayName,
+    avatarUrl: user.avatarUrl,
+  });
+  for (const friend of user.friends || []) {
+    roster.set(friend.steamId, {
+      steamId: friend.steamId,
+      displayName: friend.displayName,
+      avatarUrl: friend.avatarUrl,
+    });
+  }
+  return roster;
+}
+
 /* ---------- play sessions (a group gathering to play) ---------- */
 
 // TODO: decide whether these stay as throwaway link sessions or whether a group can
@@ -99,9 +247,12 @@ export async function getPlaySession(playSessionId) {
   return applyDevOverrides({ capacity: SESSION_CAPACITY, ...data });
 }
 
-export async function createPlaySession(memberSteamIds = []) {
+export async function createPlaySession(memberSteamIds = [], group = null) {
   if (!USE_MOCK) {
-    return send("POST", "/play-sessions", { memberSteamIds });
+    return send("POST", "/play-sessions", {
+      memberSteamIds,
+      groupId: group ? group.id : null,
+    });
   }
 
   const [auth, user] = await Promise.all([getAuthSession(), getUser()]);
@@ -112,6 +263,8 @@ export async function createPlaySession(memberSteamIds = []) {
   const created = {
     id: `ps_${Math.random().toString(36).slice(2, 8)}`,
     hostSteamId: auth.steamId,
+    groupId: group ? group.id : null,
+    groupName: group ? group.name : null,
     createdAt: new Date().toISOString(),
     status: "waiting_for_surveys",
     capacity: SESSION_CAPACITY,
@@ -228,7 +381,10 @@ export async function getRecommendations(playSessionId, { relaxed = false } = {}
     );
   }
 
-  const data = await loadJSON(`${MOCK_BASE}/recommendations.json`);
+  const data = await fitToSession(
+    await loadJSON(`${MOCK_BASE}/recommendations.json`),
+    playSessionId
+  );
 
   if (forceNoMatches && !relaxed) {
     console.log("getRecommendations", { playSessionId, relaxed, results: 0 });
@@ -243,6 +399,68 @@ export async function getRecommendations(playSessionId, { relaxed = false } = {}
   return data;
 }
 
+// recommendations.json is a fixed list of games scored for a fixed group. When
+// the caller has a real session, the group details and the ownership counts are
+// rebuilt around that session's actual members so the page doesn't report
+// somebody else's group back at them
+async function fitToSession(data, playSessionId) {
+  const session = readMockSession();
+  if (!session || session.id !== playSessionId) return data;
+
+  const members = (session.members || []).map((m) => ({
+    steamId: m.steamId,
+    displayName: m.displayName,
+    avatarUrl: m.avatarUrl,
+  }));
+  if (members.length === 0) return data;
+
+  // The signed-in account owns exactly what its library says
+  let mine = new Set();
+  try {
+    const library = await getLibrary();
+    mine = new Set((library.games || []).map((g) => g.appId));
+  } catch (err) {
+    console.error("Could not read the library for ownership:", err);
+  }
+
+  const auth = await getAuthSession();
+
+  const results = data.results.map((game) => {
+    const ownedBy = members
+      .filter((member) =>
+        member.steamId === auth.steamId
+          ? mine.has(game.appId)
+          : ownsInMock(member.steamId, game.appId)
+      )
+      .map((member) => member.steamId);
+
+    return { ...game, ownedBy, ownedByMemberCount: ownedBy.length };
+  });
+
+  return {
+    ...data,
+    playSessionId,
+    groupName: session.groupName || "this group",
+    memberCount: members.length,
+    members,
+    results,
+  };
+}
+
+// Stand-in for a friend's library: stable per person and game, so the same
+// member owns the same games every time the page is opened. FNV-1a because
+// arithmetic on the ids alone barely varies - most appIds end in a zero
+function ownsInMock(steamId, appId) {
+  const key = `${steamId}:${appId}`;
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i += 1) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  // Roughly two thirds of a catalogue, which keeps overlaps believable
+  return (hash >>> 0) % 10 >= 3;
+}
+
 export function getPastSessions() {
   return loadJSON(endpoint("past-sessions.json", "/sessions"));
 }
@@ -252,6 +470,34 @@ export function getPastSessions() {
 // Created sessions have to survive the redirect into the lobby and the polling
 // that follows, so the mock keeps the current one in localStorage
 const MOCK_STORE = "womm.mockPlaySession";
+
+// Edited groups have to survive a reload for the demo to feel real, so the
+// mock keeps the whole list in localStorage once anything changes
+const MOCK_GROUPS = "womm.mockGroups";
+
+async function readMockGroups() {
+  try {
+    const stored = localStorage.getItem(MOCK_GROUPS);
+    if (stored) return JSON.parse(stored);
+  } catch (err) {
+    console.error("Could not read the saved groups:", err);
+  }
+  const data = await loadJSON(`${MOCK_BASE}/groups.json`);
+  return data.groups || [];
+}
+
+function writeMockGroups(groups) {
+  try {
+    localStorage.setItem(MOCK_GROUPS, JSON.stringify(groups));
+  } catch (err) {
+    console.error("Could not save the groups:", err);
+  }
+}
+
+// Dev helper: throw away local edits and go back to groups.json
+export function resetMockGroups() {
+  localStorage.removeItem(MOCK_GROUPS);
+}
 
 function readMockSession() {
   try {
