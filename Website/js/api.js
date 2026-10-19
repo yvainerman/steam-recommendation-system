@@ -137,6 +137,20 @@ export async function createPlaySession(memberSteamIds = []) {
   return created;
 }
 
+// The home page asks "is anything already going on?" without knowing an id
+export async function getActivePlaySession() {
+  if (!USE_MOCK) {
+    // TODO: needs an endpoint that returns the caller's open session, or null
+    return loadJSON(`${API_BASE}/play-sessions/active`);
+  }
+
+  const stored = readMockSession();
+  if (!stored) return null;
+  // A finished session isn't something to rejoin
+  if (stored.status === "complete" || stored.status === "closed") return null;
+  return applyDevOverrides(stored);
+}
+
 export async function joinPlaySession(playSessionId) {
   if (USE_MOCK) {
     console.log("joinPlaySession", { playSessionId });

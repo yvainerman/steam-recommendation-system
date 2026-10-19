@@ -2,60 +2,109 @@
   "steamId": "76561190000000001",
   "games": [
     {
-      "appId": 900001,
-      "name": "Game1",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Co-op", "Shooter"],
-      "playtimeMinutes": 4820
+      "appId": 730,
+      "name": "Counter-Strike 2",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg",
+      "genres": ["FPS", "Competitive", "Shooter"],
+      "playtimeMinutes": 18240
     },
     {
-      "appId": 900002,
-      "name": "Game2",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Strategy", "Multiplayer"],
-      "playtimeMinutes": 2615
+      "appId": 413150,
+      "name": "Stardew Valley",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg",
+      "genres": ["Farming Sim", "Co-op", "Relaxing"],
+      "playtimeMinutes": 9140
     },
     {
-      "appId": 900003,
-      "name": "Game3",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Survival", "Crafting", "Open World"],
-      "playtimeMinutes": 1340
+      "appId": 440,
+      "name": "Team Fortress 2",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/440/header.jpg",
+      "genres": ["FPS", "Free to Play", "Class-Based"],
+      "playtimeMinutes": 7630
     },
     {
-      "appId": 900004,
-      "name": "Game4",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Party", "Casual"],
-      "playtimeMinutes": 710
+      "appId": 548430,
+      "name": "Deep Rock Galactic",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/548430/header.jpg",
+      "genres": ["Co-op", "FPS", "Procedural"],
+      "playtimeMinutes": 6350
     },
     {
-      "appId": 900005,
-      "name": "Game5",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["RPG", "Story Rich"],
-      "playtimeMinutes": 9055
+      "appId": 105600,
+      "name": "Terraria",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg",
+      "genres": ["Sandbox", "Co-op", "Adventure"],
+      "playtimeMinutes": 5260
     },
     {
-      "appId": 900006,
-      "name": "Game6",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Racing", "Simulation"],
+      "appId": 550,
+      "name": "Left 4 Dead 2",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg",
+      "genres": ["Co-op", "Zombies", "FPS"],
+      "playtimeMinutes": 4120
+    },
+    {
+      "appId": 252950,
+      "name": "Rocket League",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/252950/header.jpg",
+      "genres": ["Sports", "Competitive", "Multiplayer"],
+      "playtimeMinutes": 3410
+    },
+    {
+      "appId": 892970,
+      "name": "Valheim",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg",
+      "genres": ["Survival", "Co-op", "Open World"],
+      "playtimeMinutes": 2980
+    },
+    {
+      "appId": 739630,
+      "name": "Phasmophobia",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/739630/header.jpg",
+      "genres": ["Horror", "Co-op", "Multiplayer"],
+      "playtimeMinutes": 2140
+    },
+    {
+      "appId": 108600,
+      "name": "Project Zomboid",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/108600/header.jpg",
+      "genres": ["Survival", "Zombies", "Co-op"],
+      "playtimeMinutes": 1580
+    },
+    {
+      "appId": 431240,
+      "name": "Golf With Your Friends",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/431240/header.jpg",
+      "genres": ["Party", "Co-op", "Casual"],
+      "playtimeMinutes": 640
+    },
+    {
+      "appId": 945360,
+      "name": "Among Us",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg",
+      "genres": ["Social Deduction", "Party", "Casual"],
+      "playtimeMinutes": 420
+    },
+    {
+      "appId": 960090,
+      "name": "Bloons TD 6",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/960090/header.jpg",
+      "genres": ["Strategy", "Tower Defense", "Co-op"],
+      "playtimeMinutes": 310
+    },
+    {
+      "appId": 322330,
+      "name": "Don't Starve Together",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/322330/header.jpg",
+      "genres": ["Survival", "Co-op", "Crafting"],
+      "playtimeMinutes": 95
+    },
+    {
+      "appId": 728880,
+      "name": "Overcooked! 2",
+      "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/728880/header.jpg",
+      "genres": ["Party", "Local Co-op", "Casual"],
       "playtimeMinutes": 0
-    },
-    {
-      "appId": 900007,
-      "name": "Game7",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Puzzle", "Local Co-op"],
-      "playtimeMinutes": 185
-    },
-    {
-      "appId": 900008,
-      "name": "Game8",
-      "imageUrl": "assets/game-placeholder.svg",
-      "genres": ["Sandbox", "Building", "Co-op"],
-      "playtimeMinutes": 3270
     }
   ]
 }

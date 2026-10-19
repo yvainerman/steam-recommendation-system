@@ -29,14 +29,19 @@
     </header>
 
     <div class="body-row">
-      <aside class="sidebar">
-        <div class="box side-box">Sidebar 1 (2.3 x 0.35)</div>
-        <div class="box side-box">Sidebar 2 (2.3 x 0.35)</div>
-        <div class="box side-box">Sidebar 3 (2.3 x 0.35)</div>
-        <div class="box side-main">Sidebar Main (2.3 x 6.8)</div>
-      </aside>
+      <!-- Filled by js/sidebar.js -->
+      <aside class="sidebar" id="sidebar"></aside>
 
       <main class="main-content">
+
+        <!-- Only rendered when a session is actually open -->
+        <section class="resume" id="resume" hidden>
+          <div>
+            <div class="resume-label">Session in progress</div>
+            <div class="resume-meta" id="resume-meta"></div>
+          </div>
+          <a class="btn btn-primary" id="resume-link" href="groups.html">Rejoin</a>
+        </section>
 
         <section class="hero">
           <h1 class="hero-title">STEAM GROUP RECOMMENDER</h1>
@@ -50,41 +55,78 @@
             <button type="button" id="how-toggle" class="btn" aria-expanded="false"
               aria-controls="how-it-works">How It Works</button>
           </div>
+
+          <div class="how-wrap" id="how-it-works">
+            <div class="how-inner">
+              <section class="how">
+                <h2 class="section-title">How It Works</h2>
+                <ol class="how-steps">
+                  <li class="step">
+                    <span class="step-num">1</span>
+                    Log in with Steam so we can read your public game library.
+                  </li>
+                  <li class="step">
+                    <span class="step-num">2</span>
+                    Invite your friends and put them together in a group.
+                  </li>
+                  <li class="step">
+                    <span class="step-num">3</span>
+                    Everyone answers a short survey about what they're in the mood for.
+                  </li>
+                  <li class="step">
+                    <span class="step-num">4</span>
+                    Get a ranked list of games that actually work for the whole group.
+                  </li>
+                </ol>
+                <p class="privacy-note">
+                  Only public Steam data is used, and nothing is shared outside your group.
+                </p>
+              </section>
+            </div>
+          </div>
         </section>
 
-        <div class="how-wrap" id="how-it-works">
-          <div class="how-inner">
-            <section class="how">
-              <h2 class="section-title">How It Works</h2>
-              <ol class="how-steps">
-                <li class="step">
-                  <span class="step-num">1</span>
-                  Log in with Steam so we can read your public game library.
-                </li>
-                <li class="step">
-                  <span class="step-num">2</span>
-                  Invite your friends and put them together in a group.
-                </li>
-                <li class="step">
-                  <span class="step-num">3</span>
-                  Everyone answers a short survey about what they're in the mood for.
-                </li>
-                <li class="step">
-                  <span class="step-num">4</span>
-                  Get a ranked list of games that actually work for the whole group.
-                </li>
-              </ol>
-              <p class="privacy-note">
-                Only public Steam data is used, and nothing is shared outside your group.
-              </p>
-            </section>
+        <!-- One band holding both shelves -->
+        <div class="band">
+
+        <section class="shelf" id="overlap-shelf" hidden>
+          <div class="shelf-head">
+            <h2 class="shelf-title">Because You All Own It</h2>
+            <div class="shelf-nav">
+              <button type="button" class="shelf-arrow" id="overlap-prev" aria-label="Scroll left">&#8249;</button>
+              <button type="button" class="shelf-arrow" id="overlap-next" aria-label="Scroll right">&#8250;</button>
+            </div>
           </div>
+          <div class="shelf-scroll">
+            <ul class="shelf-row" id="overlap-row"></ul>
+            <!-- Fades the card the row cuts off, so it reads as "more this way" -->
+            <div class="shelf-edge" id="overlap-edge" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="shelf" id="groups-shelf" hidden>
+          <div class="shelf-head">
+            <h2 class="shelf-title">My Groups</h2>
+            <div class="shelf-nav">
+              <button type="button" class="shelf-arrow" id="groups-prev" aria-label="Scroll left">&#8249;</button>
+              <button type="button" class="shelf-arrow" id="groups-next" aria-label="Scroll right">&#8250;</button>
+            </div>
+          </div>
+          <div class="shelf-scroll">
+            <ul class="shelf-row" id="group-row"></ul>
+            <div class="shelf-edge" id="groups-edge" aria-hidden="true"></div>
+          </div>
+        </section>
+
         </div>
 
       </main>
     </div>
 
-    <footer class="box footer">Footer (16 x 0.45)</footer>
+    <footer class="footer">
+      <span class="footer-item"><span class="footer-dot"></span>Running on mock data</span>
+      <span class="footer-item">Senior Capstone Project</span>
+    </footer>
 
   </div>
 

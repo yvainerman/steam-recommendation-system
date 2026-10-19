@@ -1,25 +1,15 @@
 import { getLibrary } from "./api.js";
+import { artFor } from "./art.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
 requireLogin();
 
-// Flat list for now. Sorting, search, and the per-game "exclude from
+// Flat grid for now. Sorting, search, and the per-game "exclude from
 // recommendations" toggle come later
 function renderGame(game) {
   const item = document.createElement("li");
   item.className = "library-item";
-
-  const img = document.createElement("img");
-  img.className = "library-art";
-  img.src = game.imageUrl;
-  img.alt = `${game.name} capsule art`;
-  // Real Steam CDN art can 404 for delisted apps, so fall back to the placeholder
-  img.addEventListener("error", () => {
-    img.src = "assets/game-placeholder.svg";
-  });
-  // Art is decoration next to the title, so it should not stall the list
-  img.loading = "lazy";
 
   const body = document.createElement("div");
   body.className = "library-body";
@@ -38,7 +28,7 @@ function renderGame(game) {
   }
 
   body.append(name, genres);
-  item.append(img, body);
+  item.append(artFor(game, "library-art"), body);
   return item;
 }
 

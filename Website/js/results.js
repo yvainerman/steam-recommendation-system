@@ -4,6 +4,7 @@ import {
   getRecommendations,
   devToggleNoMatches,
 } from "./api.js";
+import { steamHeaderArt } from "./art.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
@@ -14,10 +15,6 @@ requireLogin();
 const MIN_SCORING_MS = 1200;
 
 const STEAM_STORE = "https://store.steampowered.com/app/";
-
-function steamHeaderArt(appId) {
-  return `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
-}
 
 function formatPrice(price) {
   if (!price) return "";

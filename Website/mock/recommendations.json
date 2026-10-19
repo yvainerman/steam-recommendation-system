@@ -2,6 +2,28 @@
   "playSessionId": "ps_abc123",
   "groupName": "Groupname WOMM",
   "memberCount": 4,
+  "members": [
+    {
+      "steamId": "76561190000000001",
+      "displayName": "PlaceholderUser",
+      "avatarUrl": "assets/avatar-placeholder.svg"
+    },
+    {
+      "steamId": "76561190000000002",
+      "displayName": "FriendOne",
+      "avatarUrl": "assets/avatar-placeholder.svg"
+    },
+    {
+      "steamId": "76561190000000003",
+      "displayName": "FriendTwo",
+      "avatarUrl": "assets/avatar-placeholder.svg"
+    },
+    {
+      "steamId": "76561190000000004",
+      "displayName": "FriendThree",
+      "avatarUrl": "assets/avatar-placeholder.svg"
+    }
+  ],
   "generatedAt": "2026-09-22T18:00:00Z",
   "scoringMethod": "placeholder",
   "results": [
@@ -17,11 +39,8 @@
         "original": 29.99,
         "discountPercent": 50
       },
-      "tags": [
-        "Co-op",
-        "FPS",
-        "Procedural"
-      ]
+      "tags": ["Co-op", "FPS", "Procedural"],
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000004"]
     },
     {
       "rank": 2,
@@ -35,14 +54,41 @@
         "original": 19.99,
         "discountPercent": 0
       },
-      "tags": [
-        "Survival",
-        "Co-op",
-        "Open World"
-      ]
+      "tags": ["Survival", "Co-op", "Open World"],
+      "ownedBy": ["76561190000000001", "76561190000000003"]
     },
     {
       "rank": 3,
+      "appId": 105600,
+      "name": "Terraria",
+      "matchScore": 85,
+      "ownedByMemberCount": 3,
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000003"],
+      "price": {
+        "currency": "USD",
+        "current": 9.99,
+        "original": 9.99,
+        "discountPercent": 0
+      },
+      "tags": ["Sandbox", "Co-op", "Adventure"]
+    },
+    {
+      "rank": 4,
+      "appId": 739630,
+      "name": "Phasmophobia",
+      "matchScore": 83,
+      "ownedByMemberCount": 3,
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000004"],
+      "price": {
+        "currency": "USD",
+        "current": 13.99,
+        "original": 19.99,
+        "discountPercent": 30
+      },
+      "tags": ["Horror", "Co-op", "Multiplayer"]
+    },
+    {
+      "rank": 5,
       "appId": 550,
       "name": "Left 4 Dead 2",
       "matchScore": 81,
@@ -53,14 +99,41 @@
         "original": 8.99,
         "discountPercent": 75
       },
-      "tags": [
-        "Co-op",
-        "Zombies",
-        "FPS"
-      ]
+      "tags": ["Co-op", "Zombies", "FPS"],
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000003", "76561190000000004"]
     },
     {
-      "rank": 4,
+      "rank": 6,
+      "appId": 440,
+      "name": "Team Fortress 2",
+      "matchScore": 79,
+      "ownedByMemberCount": 3,
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000004"],
+      "price": {
+        "currency": "USD",
+        "current": 0.0,
+        "original": 0.0,
+        "discountPercent": 0
+      },
+      "tags": ["FPS", "Free to Play", "Class-Based"]
+    },
+    {
+      "rank": 7,
+      "appId": 431240,
+      "name": "Golf With Your Friends",
+      "matchScore": 77,
+      "ownedByMemberCount": 3,
+      "ownedBy": ["76561190000000001", "76561190000000003", "76561190000000004"],
+      "price": {
+        "currency": "USD",
+        "current": 3.74,
+        "original": 14.99,
+        "discountPercent": 75
+      },
+      "tags": ["Party", "Co-op", "Casual"]
+    },
+    {
+      "rank": 8,
       "appId": 728880,
       "name": "Overcooked! 2",
       "matchScore": 76,
@@ -71,14 +144,56 @@
         "original": 24.99,
         "discountPercent": 0
       },
-      "tags": [
-        "Party",
-        "Local Co-op",
-        "Casual"
-      ]
+      "tags": ["Party", "Local Co-op", "Casual"],
+      "ownedBy": ["76561190000000001"]
     },
     {
-      "rank": 5,
+      "rank": 9,
+      "appId": 730,
+      "name": "Counter-Strike 2",
+      "matchScore": 74,
+      "ownedByMemberCount": 2,
+      "ownedBy": ["76561190000000001", "76561190000000004"],
+      "price": {
+        "currency": "USD",
+        "current": 0.0,
+        "original": 0.0,
+        "discountPercent": 0
+      },
+      "tags": ["FPS", "Competitive", "Shooter"]
+    },
+    {
+      "rank": 10,
+      "appId": 252950,
+      "name": "Rocket League",
+      "matchScore": 72,
+      "ownedByMemberCount": 2,
+      "ownedBy": ["76561190000000001", "76561190000000003"],
+      "price": {
+        "currency": "USD",
+        "current": 0.0,
+        "original": 0.0,
+        "discountPercent": 0
+      },
+      "tags": ["Sports", "Competitive", "Multiplayer"]
+    },
+    {
+      "rank": 11,
+      "appId": 322330,
+      "name": "Don't Starve Together",
+      "matchScore": 72,
+      "ownedByMemberCount": 3,
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000003"],
+      "price": {
+        "currency": "USD",
+        "current": 5.09,
+        "original": 16.99,
+        "discountPercent": 70
+      },
+      "tags": ["Survival", "Co-op", "Crafting"]
+    },
+    {
+      "rank": 12,
       "appId": 413150,
       "name": "Stardew Valley",
       "matchScore": 69,
@@ -89,11 +204,53 @@
         "original": 14.99,
         "discountPercent": 0
       },
-      "tags": [
-        "Farming Sim",
-        "Co-op",
-        "Relaxing"
-      ]
+      "tags": ["Farming Sim", "Co-op", "Relaxing"],
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000003"]
+    },
+    {
+      "rank": 13,
+      "appId": 108600,
+      "name": "Project Zomboid",
+      "matchScore": 66,
+      "ownedByMemberCount": 2,
+      "ownedBy": ["76561190000000001", "76561190000000004"],
+      "price": {
+        "currency": "USD",
+        "current": 19.99,
+        "original": 19.99,
+        "discountPercent": 0
+      },
+      "tags": ["Survival", "Zombies", "Co-op"]
+    },
+    {
+      "rank": 14,
+      "appId": 960090,
+      "name": "Bloons TD 6",
+      "matchScore": 64,
+      "ownedByMemberCount": 2,
+      "ownedBy": ["76561190000000001", "76561190000000002"],
+      "price": {
+        "currency": "USD",
+        "current": 6.59,
+        "original": 10.99,
+        "discountPercent": 40
+      },
+      "tags": ["Strategy", "Tower Defense", "Co-op"]
+    },
+    {
+      "rank": 15,
+      "appId": 945360,
+      "name": "Among Us",
+      "matchScore": 61,
+      "ownedByMemberCount": 4,
+      "ownedBy": ["76561190000000001", "76561190000000002", "76561190000000003", "76561190000000004"],
+      "price": {
+        "currency": "USD",
+        "current": 2.49,
+        "original": 4.99,
+        "discountPercent": 50
+      },
+      "tags": ["Social Deduction", "Party", "Casual"]
     }
   ]
 }
