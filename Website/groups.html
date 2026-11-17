@@ -88,8 +88,37 @@
 
             <ul class="member-list" id="member-list"></ul>
 
+            <!-- Host's group-wide settings. Budgets are per player, asked in the survey -->
+            <section class="lobby-filters" aria-labelledby="filters-title">
+              <div class="section-head">
+                <h2 class="section-title" id="filters-title">Session settings</h2>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="filter-owners">Who has to own it already?</label>
+                <input type="range" id="filter-owners" class="range" min="0" max="4" step="1" value="3" />
+                <div class="range-ends">
+                  <span>Doesn't matter</span>
+                  <span class="range-value" id="filter-owners-value"></span>
+                  <span>Everyone</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="include-tags-input">Tags to include</label>
+                <div class="tag-picker is-include" id="include-tags"></div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="exclude-tags-input">Tags to exclude</label>
+                <div class="tag-picker is-exclude" id="exclude-tags"></div>
+              </div>
+
+              <p class="lobby-note" id="filter-note"></p>
+            </section>
+
             <div class="lobby-actions">
-              <a class="btn btn-primary" id="take-survey" href="survey.html">Take survey</a>
+              <a class="btn btn-primary" id="take-survey" href="survey.html">Join the group vote</a>
               <button type="button" class="btn" id="get-recs">Get recommendations</button>
               <button type="button" class="btn btn-muted" id="leave">Leave session</button>
             </div>

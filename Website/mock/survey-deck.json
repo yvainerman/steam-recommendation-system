@@ -5,91 +5,211 @@
       "appId": 730,
       "name": "Counter-Strike 2",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg",
-      "tags": ["FPS", "Competitive", "Shooter"]
+      "tags": [
+        "FPS",
+        "Competitive",
+        "Shooter"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0
+      }
     },
     {
       "appId": 570,
       "name": "Dota 2",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg",
-      "tags": ["MOBA", "Strategy", "Competitive"]
+      "tags": [
+        "MOBA",
+        "Strategy",
+        "Competitive"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0
+      }
     },
     {
       "appId": 440,
       "name": "Team Fortress 2",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/440/header.jpg",
-      "tags": ["FPS", "Free to Play", "Class-Based"]
+      "tags": [
+        "FPS",
+        "Free to Play",
+        "Class-Based"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0
+      }
     },
     {
       "appId": 550,
       "name": "Left 4 Dead 2",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg",
-      "tags": ["Co-op", "Zombies", "FPS"]
+      "tags": [
+        "Co-op",
+        "Zombies",
+        "FPS"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 2.24
+      }
     },
     {
       "appId": 548430,
       "name": "Deep Rock Galactic",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/548430/header.jpg",
-      "tags": ["Co-op", "FPS", "Procedural"]
+      "tags": [
+        "Co-op",
+        "FPS",
+        "Procedural"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 14.99
+      }
     },
     {
       "appId": 892970,
       "name": "Valheim",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg",
-      "tags": ["Survival", "Co-op", "Open World"]
+      "tags": [
+        "Survival",
+        "Co-op",
+        "Open World"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 13.39
+      }
     },
     {
       "appId": 413150,
       "name": "Stardew Valley",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg",
-      "tags": ["Farming Sim", "Co-op", "Relaxing"]
+      "tags": [
+        "Farming Sim",
+        "Co-op",
+        "Relaxing"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 11.24
+      }
     },
     {
       "appId": 322330,
       "name": "Don't Starve Together",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/322330/header.jpg",
-      "tags": ["Survival", "Co-op", "Crafting"]
+      "tags": [
+        "Survival",
+        "Co-op",
+        "Crafting"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 5.09
+      }
     },
     {
       "appId": 252490,
       "name": "Rust",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg",
-      "tags": ["Survival", "PvP", "Open World"]
+      "tags": [
+        "Survival",
+        "PvP",
+        "Open World"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99
+      }
     },
     {
       "appId": 105600,
       "name": "Terraria",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg",
-      "tags": ["Sandbox", "Co-op", "Adventure"]
+      "tags": [
+        "Sandbox",
+        "Co-op",
+        "Adventure"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 5
+      }
     },
     {
       "appId": 945360,
       "name": "Among Us",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/945360/header.jpg",
-      "tags": ["Social Deduction", "Party", "Casual"]
+      "tags": [
+        "Social Deduction",
+        "Party",
+        "Casual"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 2.49
+      }
     },
     {
       "appId": 728880,
       "name": "Overcooked! 2",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/728880/header.jpg",
-      "tags": ["Party", "Local Co-op", "Casual"]
+      "tags": [
+        "Party",
+        "Local Co-op",
+        "Casual"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 10
+      }
     },
     {
       "appId": 1085660,
       "name": "Destiny 2",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/header.jpg",
-      "tags": ["FPS", "Looter Shooter", "Free to Play"]
+      "tags": [
+        "FPS",
+        "Looter Shooter",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0
+      }
     },
     {
       "appId": 359550,
       "name": "Tom Clancy's Rainbow Six Siege",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg",
-      "tags": ["Tactical", "FPS", "Competitive"]
+      "tags": [
+        "Tactical",
+        "FPS",
+        "Competitive"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 19.99
+      }
     },
     {
       "appId": 108600,
       "name": "Project Zomboid",
       "imageUrl": "https://cdn.cloudflare.steamstatic.com/steam/apps/108600/header.jpg",
-      "tags": ["Survival", "Zombies", "Co-op"]
+      "tags": [
+        "Survival",
+        "Zombies",
+        "Co-op"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 14.99
+      }
     }
   ]
 }
