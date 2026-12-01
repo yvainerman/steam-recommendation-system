@@ -1,0 +1,233 @@
+// Tests for the live group vote. Runs in plain Node, no install needed:
+//
+//   node --test Website/tests/
+//
+// The browser bits (fetch, localStorage, sessionStorage) are stubbed so
+// js/api.js runs against the real mock JSON, and the mock's clock is swapped
+// for one these tests move by hand, so a 10 second timer takes no time at all
+
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function memoryStorage() {
+  const data = new Map();
+  return {
+    getItem: (k) => (data.has(k) ? data.get(k) : null),
+    setItem: (k, v) => data.set(k, String(v)),
+    removeItem: (k) => data.delete(k),
+    clear: () => data.clear(),
+  };
+}
+
+globalThis.localStorage = memoryStorage();
+globalThis.sessionStorage = memoryStorage();
+globalThis.fetch = async (url) => {
+  const body = await readFile(path.join(SITE, url), "utf8");
+  return { ok: true, json: async () => JSON.parse(body) };
+};
+console.log = () => {};
+
+const api = await import("../js/api.js");
+const { VOTE_MS, REVEAL_MS } = await import("../js/mock-vote.js");
+
+const HOST = "76561190000000001";
+let now = 0;
+let sessionId = null;
+let friends = [];
+
+// Acts as one member, the way a dev tab opened with ?as= does
+function as(steamId) {
+  if (steamId === HOST) sessionStorage.removeItem("womm.devPlayingAs");
+  else sessionStorage.setItem("womm.devPlayingAs", steamId);
+}
+
+function advance(ms) {
+  now += ms;
+}
+
+beforeEach(async () => {
+  localStorage.clear();
+  sessionStorage.clear();
+  now = 1_000_000;
+  api.devSetClock(() => now);
+  api.devSetBots(false);
+
+  const user = await api.getUser();
+  friends = user.friends.slice(0, 3).map((f) => f.steamId);
+  // Wide-open settings, so budgets are the only thing shrinking the pool
+  const created = await api.createPlaySession(friends);
+  sessionId = created.id;
+  await api.setSessionFilters(sessionId, { maxBuyers: null, includedTags: [], excludedTags: [] });
+});
+
+async function readyEveryone(budget = null) {
+  for (const id of [HOST, ...friends]) {
+    as(id);
+    await api.setVoteReady(sessionId, { ready: true, budget });
+  }
+  as(HOST);
+}
+
+test("starts in the lobby with every member listed", async () => {
+  const view = await api.getVote(sessionId);
+  assert.equal(view.phase, "lobby");
+  assert.equal(view.players.length, 4);
+  assert.ok(view.players.every((p) => !p.ready));
+});
+
+test("only the host can start, and only with two players ready", async () => {
+  as(HOST);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  await assert.rejects(api.startVote(sessionId), /two players/);
+
+  as(friends[0]);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  await assert.rejects(api.startVote(sessionId), /Only the host/);
+
+  as(HOST);
+  const view = await api.startVote(sessionId);
+  assert.equal(view.phase, "vote");
+  assert.equal(view.deadline, now + VOTE_MS);
+  assert.equal(view.match.number, 1);
+  assert.equal(view.match.total, 7, "8 games make 7 matchups");
+  assert.equal(view.match.round, "Quarterfinals");
+});
+
+test("budgets stay private", async () => {
+  await readyEveryone(20);
+  as(friends[0]);
+  const view = await api.getVote(sessionId);
+  assert.equal(view.myBudget, 20);
+  assert.ok(view.players.every((p) => !("budget" in p)));
+});
+
+test("who voted for what stays hidden until the reveal", async () => {
+  await readyEveryone();
+  let view = await api.startVote(sessionId);
+  const { index, a } = view.match;
+
+  as(friends[0]);
+  view = await api.castVote(sessionId, index, a.appId);
+  assert.equal(view.match.myVote, a.appId);
+  assert.equal(view.match.votedCount, 1);
+  assert.equal(view.match.result, null);
+  assert.equal(view.players.find((p) => p.steamId === friends[0]).voted, true);
+});
+
+test("the reveal comes early once everyone has voted", async () => {
+  await readyEveryone();
+  let view = await api.startVote(sessionId);
+  const { index, a, b } = view.match;
+
+  for (const [id, pick] of [[HOST, a], [friends[0], a], [friends[1], a], [friends[2], b]]) {
+    as(id);
+    view = await api.castVote(sessionId, index, pick.appId);
+  }
+
+  assert.equal(view.phase, "reveal");
+  assert.equal(view.match.result.winner, a.appId);
+  assert.equal(view.match.result.tie, false);
+  assert.equal(view.match.result.votersA.length, 3);
+  assert.equal(view.match.result.votersB.length, 1);
+});
+
+test("the timer running out reveals with whoever voted", async () => {
+  await readyEveryone();
+  let view = await api.startVote(sessionId);
+  const { index, b } = view.match;
+
+  await api.castVote(sessionId, index, b.appId);
+  advance(VOTE_MS);
+  view = await api.getVote(sessionId);
+
+  assert.equal(view.phase, "reveal");
+  assert.equal(view.match.result.winner, b.appId);
+});
+
+test("a tie is settled by a coin flip", async () => {
+  await readyEveryone();
+  let view = await api.startVote(sessionId);
+  advance(VOTE_MS);
+  view = await api.getVote(sessionId);
+
+  assert.equal(view.match.result.tie, true);
+  assert.ok([view.match.a.appId, view.match.b.appId].includes(view.match.result.winner));
+});
+
+test("late and double votes are refused", async () => {
+  await readyEveryone();
+  const view = await api.startVote(sessionId);
+  const { index, a, b } = view.match;
+
+  await api.castVote(sessionId, index, a.appId);
+  await assert.rejects(api.castVote(sessionId, index, b.appId), /already voted/);
+
+  as(friends[0]);
+  advance(VOTE_MS + 1000);
+  await assert.rejects(api.castVote(sessionId, index, a.appId), /over|Time/);
+});
+
+test("players who weren't ready watch instead of voting", async () => {
+  as(HOST);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  as(friends[0]);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  as(HOST);
+  const view = await api.startVote(sessionId);
+
+  as(friends[1]);
+  await assert.rejects(api.castVote(sessionId, view.match.index, view.match.a.appId), /watching/);
+});
+
+test("a free-only budget keeps paid games out unless that player owns them", async () => {
+  await readyEveryone(0);
+  const view = await api.startVote(sessionId);
+  const seeds = [view.match.a, view.match.b];
+  for (const game of seeds) {
+    const everyoneOwns = game.ownedBy.length === 4;
+    assert.ok(!game.price.current || everyoneOwns, `${game.name} shouldn't be in a free-only bracket`);
+  }
+});
+
+test("no games fitting ends in the empty state, and the host can reset", async () => {
+  await api.setSessionFilters(sessionId, { includedTags: ["Not A Real Tag"] });
+  await readyEveryone();
+  let view = await api.startVote(sessionId);
+  assert.equal(view.phase, "empty");
+  assert.match(view.emptyReason, /No games fit/);
+
+  view = await api.resetVote(sessionId);
+  assert.equal(view.phase, "lobby");
+});
+
+test("a full game with bots runs to a champion and marks everyone done", async () => {
+  api.devSetBots(true);
+  as(HOST);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  // Bots ready up a few seconds after the room opens
+  advance(5000);
+  let view = await api.startVote(sessionId);
+  assert.equal(view.players.filter((p) => p.ready).length, 4);
+
+  // The host votes left every time; the bots do their own thing
+  for (let guard = 0; guard < 50 && view.phase !== "done"; guard += 1) {
+    if (view.phase === "vote" && !view.match.myVote) {
+      view = await api.castVote(sessionId, view.match.index, view.match.a.appId);
+    }
+    advance(view.phase === "reveal" ? REVEAL_MS : VOTE_MS);
+    view = await api.getVote(sessionId);
+  }
+
+  assert.equal(view.phase, "done");
+  assert.ok(view.champion, "there's a champion");
+  assert.equal(view.history.length, 7);
+
+  const session = await api.getPlaySession(sessionId);
+  assert.ok(session.members.every((m) => m.surveyDone));
+  assert.equal(session.bracket.champion, view.champion.appId);
+});

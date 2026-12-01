@@ -5,6 +5,7 @@ import {
   devToggleNoMatches,
 } from "./api.js";
 import { steamHeaderArt } from "./art.js";
+import { formatPrice, listNames } from "./format.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
@@ -16,17 +17,23 @@ const MIN_SCORING_MS = 1200;
 
 const STEAM_STORE = "https://store.steampowered.com/app/";
 
-function formatPrice(price) {
-  if (!price) return "";
-  // Free games come back as 0, which is worth saying out loud rather than "$0.00"
-  if (!price.current) return "Free";
+// Names whoever doesn't own the game yet, so the group knows who'd be paying
+function buildBuyers(game, members) {
+  if (!Array.isArray(game.ownedBy) || !Array.isArray(members)) return null;
+  const buyers = members.filter((m) => !game.ownedBy.includes(m.steamId));
+  if (buyers.length === 0) return null;
 
-  const amount = `$${price.current.toFixed(2)}`;
-  if (!price.discountPercent) return amount;
-  return `${amount} (-${price.discountPercent}%)`;
+  const names = listNames(buyers.map((m) => m.displayName));
+  const line = document.createElement("div");
+  line.className = "result-buy";
+  line.textContent =
+    game.price && game.price.current
+      ? `${names} would need to buy it`
+      : `Free for ${names} to add`;
+  return line;
 }
 
-function buildResult(game, memberCount) {
+function buildResult(game, memberCount, members) {
   const li = document.createElement("li");
   li.className = "result";
 
@@ -68,7 +75,10 @@ function buildResult(game, memberCount) {
     tags.append(chip);
   }
 
-  body.append(name, owned, tags);
+  body.append(name, owned);
+  const buyers = buildBuyers(game, members);
+  if (buyers) body.append(buyers);
+  body.append(tags);
 
   const side = document.createElement("div");
   side.className = "result-side";
@@ -104,7 +114,7 @@ function renderResults(data) {
   // group's answers
   if (data.relaxedFilter) {
     banner.textContent =
-      `No games matched every filter, so "${data.relaxedFilter}" was relaxed to fill this list.`;
+      `No games matched every filter, so the "${data.relaxedFilter}" rule was relaxed to fill this list. Everyone's budget still applies.`;
     banner.hidden = false;
   } else {
     banner.hidden = true;
@@ -117,7 +127,7 @@ function renderResults(data) {
     `${results.length} games ranked for ${data.memberCount} players`;
 
   list.replaceChildren(
-    ...results.map((game) => buildResult(game, data.memberCount))
+    ...results.map((game) => buildResult(game, data.memberCount, data.members))
   );
 
   // Say so while the ranking is still a stand-in, so nobody reads the demo
@@ -170,7 +180,7 @@ async function run(playSessionId) {
     ]);
 
     if (!relaxed.results || relaxed.results.length === 0) {
-      fail("No games worked for this group, even with the filters relaxed.");
+      fail("No games fit everyone's budget, even with the ownership rule relaxed.");
       return;
     }
 

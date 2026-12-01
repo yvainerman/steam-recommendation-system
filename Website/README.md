@@ -68,3 +68,32 @@ Getting recommendations
 
 Results
 - View on Steam -> the game's Steam store page
+
+Testing the group vote
+
+The vote runs on mock data until the backend exists. js/mock-vote.js plays the
+server, and the game is kept in localStorage, so every tab in one browser
+shares it. Pages use ES modules, so open the site through a local server
+rather than as files, e.g. from the Website folder:
+
+  python -m http.server 8000
+
+Automated tests (plain Node 22, nothing to install), from the repo root:
+
+  node --test Website/tests/vote.test.mjs
+
+They fake the clock, so a full game with 10 second timers runs instantly.
+
+By hand, on survey.html (the dev panel at the bottom of the page):
+- Bots: on - anyone without a tab open is played by a bot that readies up,
+  votes at a random moment, and sometimes sits a matchup out. Good for a
+  solo run.
+- Bots: off - other players do nothing, so the timer running out and coin
+  flips can be checked.
+- Open as <friend> - opens a new tab that plays as that member. Put the tabs
+  side by side to see the votes, reveal and timer stay in step. A member with
+  a tab open stops being a bot.
+- Reset vote - back to the ready-up screen.
+
+Real multi-device testing (phones on the same wifi, etc.) needs the backend,
+since localStorage is per browser.

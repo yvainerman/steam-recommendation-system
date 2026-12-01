@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Survey</title>
+  <title>Group vote</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 
@@ -31,25 +31,74 @@
     <main class="main-content survey-page">
 
       <div class="survey-bar">
-        <span class="survey-progress" id="survey-progress">Loading...</span>
-        <button type="button" class="btn btn-sm btn-muted" id="undo" disabled>Undo</button>
+        <span class="survey-progress" id="vote-progress">Loading...</span>
+        <span class="vote-timer" id="vote-timer" hidden aria-live="off"></span>
+      </div>
+      <div class="vote-timebar" id="vote-timebar" hidden>
+        <span class="vote-timebar-fill" id="vote-timebar-fill"></span>
       </div>
 
-      <div id="survey-stage">
-        <div class="deck" id="deck"></div>
+      <!-- Ready up: a private budget, then wait for the host -->
+      <section class="survey-step" id="step-lobby" hidden>
+        <h1 class="section-title">Group vote</h1>
+        <p class="survey-lede">
+          Everyone votes on the same two games at once. You get 10 seconds per matchup, and the
+          winner moves on until one game is left.
+        </p>
 
-        <div class="survey-actions">
-          <button type="button" class="btn" id="pass">Pass</button>
-          <button type="button" class="btn btn-primary" id="like">Like</button>
+        <h2 class="vote-subtitle">What are you willing to spend?</h2>
+        <p class="survey-lede">Only counts for games you don't already own. Nobody else sees your answer.</p>
+        <div class="budget-slider">
+          <output class="budget-value" id="budget-value" for="budget"></output>
+          <input type="range" id="budget" class="range" min="0" max="8" step="1" value="4"
+            aria-label="Budget per game" />
+          <div class="range-ends">
+            <span>Free only</span>
+            <span>Any price</span>
+          </div>
         </div>
 
-        <p class="survey-hint">Drag the card, use the arrow keys, or press a button.</p>
-      </div>
+        <div class="vote-ready-actions">
+          <button type="button" class="btn btn-primary" id="ready">I'm ready</button>
+          <button type="button" class="btn btn-primary" id="start-vote" hidden>Start the vote</button>
+        </div>
+        <p class="lobby-note" id="lobby-note"></p>
 
-      <div class="survey-done" id="survey-done" hidden>
-        <h2 class="section-title">You're done!</h2>
-        <p class="survey-summary" id="survey-summary"></p>
-        <button type="button" class="btn btn-primary" id="submit">Submit</button>
+        <ul class="vote-players" id="lobby-players"></ul>
+      </section>
+
+      <!-- One matchup: vote, then the reveal -->
+      <section class="survey-step" id="step-match" hidden>
+        <p class="bracket-round" id="match-round"></p>
+        <div class="matchup" id="matchup"></div>
+        <p class="vote-banner" id="match-banner" aria-live="polite"></p>
+        <ul class="vote-players vote-players-row" id="match-players"></ul>
+      </section>
+
+      <section class="survey-done" id="step-done" hidden>
+        <h1 class="section-title">The group picked</h1>
+        <div id="champion"></div>
+        <ol class="vote-history" id="vote-history"></ol>
+        <div class="survey-actions">
+          <a class="btn btn-primary" id="back-to-lobby" href="groups.html">Back to lobby</a>
+        </div>
+      </section>
+
+      <!-- Nothing fit everyone's budget and the host's settings -->
+      <section class="survey-done" id="step-empty" hidden>
+        <h1 class="section-title">No games fit</h1>
+        <p class="survey-summary" id="empty-note"></p>
+        <div class="survey-actions">
+          <button type="button" class="btn btn-primary" id="reset-vote" hidden>Back to setup</button>
+        </div>
+      </section>
+
+      <div class="dev-panel" id="dev-panel" hidden>
+        <span class="dev-label">Dev only</span>
+        <span class="dev-note" id="dev-playing-as"></span>
+        <button type="button" class="btn btn-sm btn-muted" id="dev-bots">Bots: on</button>
+        <button type="button" class="btn btn-sm btn-muted" id="dev-reset">Reset vote</button>
+        <span class="dev-links" id="dev-open-as"></span>
       </div>
 
     </main>

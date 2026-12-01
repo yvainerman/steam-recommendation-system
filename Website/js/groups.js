@@ -14,6 +14,9 @@ import {
   joinPlaySession,
   leavePlaySession,
   closePlaySession,
+  setSessionFilters,
+  getTagOptions,
+  DEFAULT_FILTERS,
   devToggleAllSurveysDone,
 } from "./api.js";
 import { getDisplayName } from "./auth.js";
@@ -21,6 +24,7 @@ import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 import { steamHeaderArt } from "./art.js";
 import { renderSidebar } from "./sidebar.js";
+import { createTagPicker } from "./tag-picker.js";
 
 // An invite link opened while logged out comes back here after sign-in
 requireLogin();
@@ -28,8 +32,9 @@ requireLogin();
 const POLL_MS = 5000;
 
 const STATUS_TEXT = {
-  waiting_for_surveys: "Waiting for everyone to finish the survey",
-  ready: "Everyone is done - ready for recommendations",
+  waiting_for_surveys: "Waiting for everyone to join the group vote",
+  voting: "The group vote is on",
+  ready: "Everyone has voted - ready for recommendations",
   scoring: "Scoring games for your group",
   complete: "Recommendations are ready",
 };
@@ -59,6 +64,19 @@ const unavailableEl = document.getElementById("lobby-unavailable");
 // Set when a saved group seeds the picker, so the session can carry its name
 let pickedGroup = null;
 const unavailableNoteEl = document.getElementById("unavailable-note");
+const ownersEl = document.getElementById("filter-owners");
+const ownersValueEl = document.getElementById("filter-owners-value");
+const includePicker = createTagPicker(document.getElementById("include-tags"), {
+  inputId: "include-tags-input",
+  onChange: (tags) => saveFilters({ includedTags: tags }),
+});
+const excludePicker = createTagPicker(document.getElementById("exclude-tags"), {
+  inputId: "exclude-tags-input",
+  onChange: (tags) => saveFilters({ excludedTags: tags }),
+});
+const filterNoteEl = document.getElementById("filter-note");
+// Keeps a poll from re-enabling the controls while a change is still saving
+let savingFilters = false;
 
 function resultsUrl(id) {
   return `results.html?session=${encodeURIComponent(id)}`;
@@ -656,7 +674,7 @@ function buildMember(member, hostSteamId) {
   status.className = member.surveyDone
     ? "member-status is-done"
     : "member-status is-waiting";
-  status.textContent = member.surveyDone ? "Survey done" : "Waiting";
+  status.textContent = member.surveyDone ? "Voted" : "Waiting";
   li.append(status);
 
   return li;
@@ -703,10 +721,81 @@ function render() {
   if (allDone) {
     gateNoteEl.textContent = "";
   } else if (isHost) {
-    gateNoteEl.textContent = `${waiting} still finishing their survey. You can go ahead anyway as the host.`;
+    gateNoteEl.textContent = `${waiting} haven't voted yet. You can go ahead anyway as the host.`;
   } else {
-    gateNoteEl.textContent = `${waiting} still finishing their survey.`;
+    gateNoteEl.textContent = `${waiting} haven't voted yet.`;
   }
+
+  renderFilters(isHost, members);
+}
+
+function currentFilters() {
+  return { ...DEFAULT_FILTERS, ...current.filters };
+}
+
+// The slider is "how many must own it" (0 = doesn't matter), the stored rule is
+// "how many may have to buy it", so these two convert between them
+function ownersFromFilters(filters, memberCount) {
+  if (filters.maxBuyers === null || filters.maxBuyers === undefined) return 0;
+  return Math.max(0, memberCount - filters.maxBuyers);
+}
+
+function ownersLabel(owners, memberCount) {
+  if (owners === 0) return "Doesn't matter";
+  if (owners >= memberCount) return "Everyone owns it";
+  return `At least ${owners} of ${memberCount} own it`;
+}
+
+function renderFilters(isHost, members) {
+  const filters = currentFilters();
+  // The bracket is built from the games these settings allow, so they lock
+  // once the vote starts
+  const locked = current.status === "voting" || members.some((m) => m.surveyDone);
+  const disabled = !isHost || locked || savingFilters;
+
+  ownersEl.max = String(members.length);
+  // Leave the slider alone while the host is mid-drag, or a poll snaps it back
+  if (document.activeElement !== ownersEl) {
+    ownersEl.value = String(ownersFromFilters(filters, members.length));
+  }
+  ownersEl.disabled = disabled;
+  const owners = Number(ownersEl.value);
+  ownersValueEl.textContent = ownersLabel(owners, members.length);
+  ownersEl.setAttribute("aria-valuetext", ownersLabel(owners, members.length));
+
+  // A tag can only sit on one side, so each picker hides what the other holds.
+  // The pickers skip savingFilters so the host can add several tags in a row
+  // without the search box losing focus between saves
+  const included = filters.includedTags || [];
+  const excluded = filters.excludedTags || [];
+  includePicker.setSelected(included, excluded);
+  excludePicker.setSelected(excluded, included);
+  includePicker.setDisabled(!isHost || locked);
+  excludePicker.setDisabled(!isHost || locked);
+
+  if (!isHost) {
+    filterNoteEl.textContent = "Set by the host. Your own budget is asked when you join the vote.";
+  } else if (locked) {
+    filterNoteEl.textContent = "Locked once the group vote starts.";
+  } else {
+    filterNoteEl.textContent = "Applies to the whole group. Each player sets their own budget when they join the vote.";
+  }
+}
+
+async function saveFilters(changes) {
+  const filters = { ...currentFilters(), ...changes };
+  // Applied locally first, so the render below (or a poll mid-save) shows the
+  // change instead of snapping back to the old settings
+  current = { ...current, filters };
+  savingFilters = true;
+  render();
+  try {
+    current = await setSessionFilters(current.id, filters);
+  } catch (err) {
+    console.error("Could not save the session settings:", err);
+  }
+  savingFilters = false;
+  render();
 }
 
 async function refresh() {
@@ -842,6 +931,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   getRecsBtn.addEventListener("click", goToRecommendations);
   leaveBtn.addEventListener("click", leaveSession);
 
+  // input updates the label while dragging; change saves once it's let go
+  ownersEl.addEventListener("input", () => {
+    const label = ownersLabel(Number(ownersEl.value), Number(ownersEl.max));
+    ownersValueEl.textContent = label;
+    ownersEl.setAttribute("aria-valuetext", label);
+  });
+  ownersEl.addEventListener("change", () => {
+    const owners = Number(ownersEl.value);
+    const memberCount = Number(ownersEl.max);
+    saveFilters({ maxBuyers: owners === 0 ? null : memberCount - owners });
+  });
+
   if (USE_MOCK) {
     devPanelEl.hidden = false;
     document.getElementById("dev-toggle").addEventListener("click", async () => {
@@ -883,6 +984,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const alreadyIn = current.members.some((m) => m.steamId === mySteamId);
     if (!alreadyIn) {
       current = await joinPlaySession(playSessionId);
+    }
+
+    try {
+      const { tags } = await getTagOptions(playSessionId);
+      includePicker.setOptions(tags || []);
+      excludePicker.setOptions(tags || []);
+    } catch (err) {
+      console.error("Could not load the genre list:", err);
     }
 
     render();
