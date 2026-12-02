@@ -104,89 +104,53 @@ body {
   overflow: hidden;
 }
 
-/* Header: fixed height, split into 3 stacked sections (0.25 + 0.35 + 0.1 = 0.7) */
+/* Header: one bar with the logo and site name on the left, the account on the right */
 .header {
-  height: 70px;
+  height: 50px;
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
   background: var(--bg-chrome);
   position: relative;
   z-index: 2;
 }
 
-.site-logo,
-.header-nav a {
-  font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 0.1em;
-  color: var(--text-bright);
-}
-
-/* Top section: 0.25 tall that just says "Steam Recommendation" right now until we have a real name */
-.header-top {
-  height: 25px;
-  flex-shrink: 0;
+.header-bar {
+  flex: 1;
   display: flex;
   align-items: center;
-  padding: 0 24px;
+  gap: 22px;
+  padding: 0 22px;
+  min-width: 0;
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.site-logo-img {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .site-logo {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-dim);
-}
-
-/* Middle section: 0.35 tall, icon box + nav links, both left-aligned */
-.header-mid {
-  height: 35px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 0 24px;
-}
-
-/* Empty 0.35 x 0.35 placeholder for future nav arrows. Kept dim so it reads as
-   chrome rather than content */
-.header-nav-icon {
-  width: 35px;
-  height: 35px;
-  flex-shrink: 0;
-  border-radius: var(--radius);
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.header-nav {
-  display: flex;
-  gap: 24px;
-}
-
-.header-nav a {
-  display: flex;
-  align-items: center;
-  height: 35px;
-  text-decoration: none;
-  font-size: 15px;
+  font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--text-dim);
-  /* Transparent until active so the text never shifts when the rule appears */
-  border-bottom: 2px solid transparent;
-}
-
-.header-nav a:hover {
+  letter-spacing: 0.02em;
   color: var(--text-head);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.header-nav a.is-active {
-  color: var(--text-head);
-  border-bottom-color: var(--accent);
-}
-
-/* Bottom section: 0.1 tall empty buffer */
-.header-buffer {
-  height: 10px;
-  flex-shrink: 0;
+.site-brand:hover .site-logo {
+  color: var(--text-bright);
 }
 
 /* Everything below the header fills remaining height */
@@ -202,7 +166,8 @@ body {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  border-right: 2px solid #000;
+  /* Same colour as the header, so the two read as one frame */
+  border-right: 2px solid var(--bg-chrome);
 }
 
 /* Main content taht stretches/shrinks to fill remaining width and height.
@@ -309,6 +274,20 @@ body {
   pointer-events: none;
 }
 
+/* The lobby's invite link: read-only, selects all on focus */
+.invite-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0;
+}
+
+.field-input.invite-url {
+  width: 100%;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+
 /* Pushes the account controls to the right end of the header row */
 .header-actions {
   display: flex;
@@ -331,26 +310,6 @@ body {
 
 .modal::backdrop {
   background: rgba(0, 0, 0, 0.65);
-}
-
-.modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-}
-
-.modal-title {
-  font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 18px;
-  letter-spacing: 0.05em;
-  color: var(--text-head);
-}
-
-.modal-note {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-dim);
 }
 
 .field {
@@ -380,12 +339,6 @@ body {
 .field-input:focus {
   outline: none;
   border-color: var(--accent);
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
 }
 
 /* ---------- landing page ---------- */
@@ -420,7 +373,73 @@ body {
 }
 
 .hero {
-  padding: 48px 40px 48px 20px;
+  position: relative;
+  /* Keeps the art layer's stacking inside the hero */
+  isolation: isolate;
+  overflow: hidden;
+  /* overflow: hidden would otherwise let the main column squash it */
+  flex-shrink: 0;
+  padding: 8px 40px 20px 20px;
+  /* A blue glow from the top left, over the usual section falloffs */
+  background-image:
+    radial-gradient(ellipse 70% 120% at 0% 0%, rgba(26, 159, 255, 0.22), transparent 70%),
+    linear-gradient(180deg,
+      var(--bg-panel) 0,
+      transparent var(--section-fade),
+      transparent calc(100% - var(--section-fade)),
+      var(--bg-app) 100%);
+}
+
+/* Fades the art into the page below instead of cutting it off */
+.hero::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 48px;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent, var(--bg-app));
+  pointer-events: none;
+}
+
+/* Everything but the art sits above it */
+.hero > :not(.hero-art) {
+  position: relative;
+  z-index: 1;
+}
+
+/* A tilted wall of the user's games, blurred and dimmed, that fades out
+   before it reaches the text on the left */
+.hero-art {
+  position: absolute;
+  top: -40px;
+  right: -60px;
+  bottom: -40px;
+  width: 72%;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: center;
+  gap: 10px;
+  transform: rotate(-6deg);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%, #000 85%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 45%, #000 85%, transparent 100%);
+  transition: opacity 600ms ease;
+}
+
+.hero-art.is-ready {
+  opacity: 0.45;
+}
+
+.hero-art img {
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  border-radius: 4px;
+  filter: blur(1.5px) saturate(1.1);
 }
 
 .hero-title {
@@ -429,6 +448,7 @@ body {
   letter-spacing: 0.08em;
   color: var(--text-head);
   margin-bottom: 16px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 
 .hero-sub {
@@ -439,10 +459,67 @@ body {
   margin-bottom: 28px;
 }
 
+/* Two equal columns, so both buttons come out the same size */
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 520px) {
+  .hero-actions {
+    display: grid;
+    grid-auto-flow: row;
+  }
+}
+
+/* The one action the site is for, so it's bigger and glows */
+.btn-hero {
+  padding: 14px 30px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+    0 6px 24px rgba(26, 159, 255, 0.45);
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.btn-hero:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset,
+    0 8px 32px rgba(26, 159, 255, 0.7);
+  transform: translateY(-1px);
+}
+
+/* Secondary, but still readable over the art */
+.btn-hero-alt {
+  padding: 14px 30px;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+}
+
+.btn-hero-alt:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-hero,
+  .hero-art {
+    transition: none;
+  }
+
+  .btn-hero:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-art {
+    width: 100%;
+    right: -30%;
+  }
 }
 
 /* Collapsed by default. The 0fr -> 1fr grid row is what makes an
@@ -469,6 +546,15 @@ body {
 
 .how {
   padding: 28px 40px 0 0;
+}
+
+/* Tighter around the heading inside the home page hero */
+.hero .how {
+  padding-top: 14px;
+}
+
+.hero .how .section-title {
+  margin-bottom: 12px;
 }
 
 .section-title {
@@ -507,6 +593,17 @@ body {
   margin-top: 24px;
   color: var(--text-dim);
   font-size: 13px;
+}
+
+/* Tighter on the home page, where the hero's own padding sits below it */
+.hero .privacy-note {
+  margin-top: 14px;
+  font-size: 11px;
+}
+
+/* Less room under the note while How It Works is open */
+.hero:has(.how-wrap.is-open) {
+  padding-bottom: 12px;
 }
 
 /* ---------- dashboard ---------- */
@@ -556,6 +653,35 @@ body {
   padding: 20px;
   background: var(--bg-panel);
   border: 1px solid var(--line);
+}
+
+.settings-page .section-title {
+  margin-bottom: 20px;
+}
+
+.settings-note {
+  margin-bottom: 14px;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-status {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .settings-page {
+    padding: 24px 16px;
+  }
 }
 
 .panel-title {
@@ -1334,53 +1460,6 @@ button.vs-card:focus-visible {
   display: none;
 }
 
-.friend-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 520px;
-  margin: 20px 0;
-  list-style: none;
-}
-
-.friend-choice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow);
-  transition: background-color 120ms ease;
-}
-
-.friend-choice:hover,
-.friend-choice:focus-within {
-  background: var(--bg-hover);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .friend-choice {
-    transition: none;
-  }
-}
-
-.friend-label {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-}
-
-.friend-label input {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
 .dev-panel {
   display: flex;
   flex-wrap: wrap;
@@ -1465,6 +1544,17 @@ button.vs-card:focus-visible {
 .auth-warn {
   color: var(--amber);
   font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Shown when an invite link sent someone here to sign in first */
+.auth-invite {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(26, 159, 255, 0.1);
+  color: var(--text-head);
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1751,78 +1841,6 @@ button.vs-card:focus-visible {
   font-size: 13px;
 }
 
-/* ---------- friends page ---------- */
-
-.friends-page {
-  padding: 32px 40px;
-}
-
-.friends-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.friends-head .section-title {
-  margin-bottom: 4px;
-}
-
-.friends-meta,
-.friends-status {
-  color: var(--text-dim);
-  font-size: 13px;
-}
-
-.friends-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 620px;
-  margin: 24px 0;
-  list-style: none;
-}
-
-.friend-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  background: var(--bg-panel);
-  border: 1px solid var(--line);
-}
-
-.friend-avatar {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-  background: var(--bg-deep);
-  object-fit: cover;
-}
-
-.friend-name {
-  color: var(--text-head);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* Pushed right so the visibility state lines up down the list */
-.friend-public,
-.friend-private {
-  margin-left: auto;
-  font-size: 12px;
-}
-
-.friend-public {
-  color: var(--green);
-}
-
-.friend-private {
-  color: var(--text-dim);
-}
-
 /* Amber rather than red: a relaxed filter is a caveat, not an error */
 .relaxed-banner {
   margin-top: 16px;
@@ -1841,8 +1859,6 @@ button.vs-card:focus-visible {
 .panel,
 .session-item,
 .member,
-.friend-row,
-.friend-choice,
 .result,
 .library-item,
 .step,
@@ -1855,7 +1871,6 @@ button.vs-card:focus-visible {
 .panel,
 .result,
 .library-item,
-.friend-row,
 .session-item,
 .member,
 .vs-card {
@@ -1864,14 +1879,12 @@ button.vs-card:focus-visible {
 
 /* Rows that respond to the pointer lift slightly, like the client's shelves */
 .result,
-.library-item,
-.friend-row {
+.library-item {
   transition: background-color 120ms ease, transform 120ms ease;
 }
 
 .result:hover,
-.library-item:hover,
-.friend-row:hover {
+.library-item:hover {
   background: var(--bg-raised);
 }
 
@@ -1879,7 +1892,6 @@ button.vs-card:focus-visible {
 
   .result,
   .library-item,
-  .friend-row,
   .btn {
     transition: none;
   }
@@ -1948,48 +1960,35 @@ button.vs-card:focus-visible {
    Modelled on the client's left column: switcher, search, then the list
    filling the rest of the height */
 
-/* Sidebar 1: two tabs across 230px, so ~115px each. Kept the header's colour
-   so the switcher reads as chrome rather than as part of the list below */
-.sb-tabs {
-  height: 35px;
+/* Sidebar 1: the "Games" heading. Kept the header's colour so it reads as
+   chrome rather than as part of the list below */
+.sb-head {
   flex-shrink: 0;
   display: flex;
+  align-items: center;
+  /* A little more room under the label than over it */
+  padding: 6px 8px 9px;
   background: var(--bg-chrome);
 }
 
-.sb-tab {
-  flex: 1 1 0;
-  min-width: 0;
-  border: 0;
-  /* Transparent until active so the label never shifts when the rule appears */
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.sb-tab:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.sb-tab.is-active {
-  color: var(--text-head);
-  border-bottom-color: var(--accent);
+/* The label itself sits in a rounded grey block */
+.sb-head-label {
+  flex: 1;
+  padding: 3px 10px;
+  border-radius: 3px;
+  /* #2f3338 lightened 25% */
+  background: #3b4046;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 /* Sidebar 2: the search field, full width */
 .sb-search {
-  height: 35px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 0 8px;
+  padding: 8px 8px 0;
 }
 
 .sb-input {
@@ -2020,7 +2019,7 @@ button.vs-card:focus-visible {
 /* "ALL (21)", the way the client heads its list */
 .sb-count {
   flex-shrink: 0;
-  padding: 10px 12px 6px;
+  padding: 7px 12px 6px;
   color: var(--text-dim);
   font-size: 11px;
   font-weight: 700;
@@ -2057,8 +2056,7 @@ button.vs-card:focus-visible {
   color: var(--text-head);
 }
 
-.sb-art,
-.sb-avatar {
+.sb-art {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
@@ -2073,13 +2071,6 @@ button.vs-card:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
-}
-
-.sb-flag {
-  margin-left: auto;
-  flex-shrink: 0;
-  color: var(--text-dim);
-  font-size: 10px;
 }
 
 /* Bottom strip, like the client's "Add a Game" corner */
@@ -2102,38 +2093,11 @@ button.vs-card:focus-visible {
 .sb-art.art-fallback {
   font-size: 9px;
 }
+
 /* ---------- home page shelves ---------- */
 
-/* Live state, so it sits above the pitch and uses the accent edge to say
-   "this is about you right now" */
-.resume {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 20px 40px 0 20px;
-  padding: 14px 16px;
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--bg-panel);
-  box-shadow: var(--shadow);
-}
-
-.resume-label {
-  color: var(--text-head);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.resume-meta {
-  margin-top: 2px;
-  color: var(--text-dim);
-  font-size: 12px;
-}
-
 .shelf {
-  padding: 36px 40px 0 20px;
+  padding: 13px 40px 0 20px;
 }
 
 .shelf-head {
@@ -2302,49 +2266,9 @@ button.vs-card:focus-visible {
   background: var(--bg-hover);
 }
 
-.group-card {
-  flex: 0 0 240px;
-}
-
-.group-card-link {
-  display: block;
-  padding: 14px;
-  border-radius: var(--radius);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow);
-  text-decoration: none;
-  transition: background-color 120ms ease;
-}
-
-.group-card-link:hover {
-  background: var(--bg-hover);
-}
-
-.group-card-name {
-  color: var(--text-head);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.group-card-meta {
-  margin-top: 4px;
-  color: var(--text-dim);
-  font-size: 12px;
-}
-
-.group-card-pick {
-  margin-top: 8px;
-  color: var(--text);
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
 
-  .shelf-card-link,
-  .group-card-link {
+  .shelf-card-link {
     transition: none;
   }
 }
@@ -2416,33 +2340,6 @@ button.vs-card:focus-visible {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
-.owner-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.owner-avatar {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  border-radius: 2px;
-  background: var(--bg-deep);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
-  object-fit: cover;
-}
-
-/* Names give way to the avatars rather than wrapping the strip taller */
-.owner-names {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text);
-  font-size: 11px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
 /* The art-less fallback tile needs the lead card's dimensions too */
 .lead-art.art-fallback {
   font-size: 42px;
@@ -2460,12 +2357,6 @@ button.vs-card:focus-visible {
   color: var(--green);
   font-size: 12px;
   font-weight: 700;
-}
-
-.sale-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .sale-price {
@@ -2511,14 +2402,14 @@ button.vs-card:focus-visible {
 .account-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: 10px;
+  padding: 5px 10px;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2530,8 +2421,8 @@ button.vs-card:focus-visible {
 }
 
 .account-avatar {
-  width: 24px;
-  height: 24px;
+  width: 29px;
+  height: 29px;
   flex-shrink: 0;
   border-radius: 2px;
   background: var(--bg-deep);
@@ -2540,7 +2431,7 @@ button.vs-card:focus-visible {
 
 .account-caret {
   color: var(--text-dim);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* Hangs below the trigger, right-aligned so it never runs off the edge */
@@ -2585,30 +2476,6 @@ button.vs-card:focus-visible {
   color: var(--text-dim);
 }
 
-/* Member faces on a group card */
-.group-faces {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 10px;
-}
-
-.group-face {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 2px;
-  background: var(--bg-deep);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
-  object-fit: cover;
-}
-
-.group-face-more {
-  color: var(--text-dim);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 /* ---------- ruled section heading ----------
    Same row the home shelves use, for pages that head a block of content
    rather than a scrolling row */
@@ -2648,238 +2515,8 @@ button.vs-card:focus-visible {
   margin-bottom: 2px;
 }
 
-.member-list,
-.friend-picker {
+.member-list {
   max-width: 560px;
-}
-
-/* ---------- saved groups on the lobby page ---------- */
-
-.group-picks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 0 0 28px;
-  list-style: none;
-}
-
-.group-pick {
-  position: relative;
-  display: flex;
-  width: 260px;
-  border-radius: var(--radius);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow);
-  transition: background-color 120ms ease;
-}
-
-.group-pick:hover {
-  background: var(--bg-hover);
-}
-
-.group-pick-main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* Picked groups carry the accent, since the selection drives the picker below */
-.group-pick:has(.group-pick-main.is-picked) {
-  background: var(--bg-hover);
-  box-shadow: var(--shadow), inset 0 0 0 2px var(--accent);
-}
-
-.group-pick-edit {
-  flex-shrink: 0;
-  align-self: flex-start;
-  width: 30px;
-  height: 30px;
-  margin: 6px 6px 0 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text-dim);
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.group-pick-edit:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-head);
-}
-
-.group-pick-name {
-  color: var(--text-head);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.group-pick-meta {
-  color: var(--text-dim);
-  font-size: 12px;
-}
-
-.group-pick .group-faces {
-  margin-top: 6px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .group-pick {
-    transition: none;
-  }
-}
-
-/* ---------- group management dialog ---------- */
-
-.modal-wide {
-  width: min(520px, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
-  overflow-y: auto;
-}
-
-.modal-section .section-head {
-  margin-bottom: 10px;
-}
-
-.modal-section .section-title {
-  font-size: 13px;
-}
-
-.member-edit-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 190px;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.member-edit {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: var(--radius);
-  background: var(--bg-deep);
-}
-
-.member-edit .member-avatar {
-  width: 26px;
-  height: 26px;
-}
-
-.member-edit .member-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-}
-
-.member-edit .member-badge {
-  margin-left: auto;
-}
-
-/* Round +/x control at the end of each row */
-.member-edit-btn {
-  margin-left: auto;
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text);
-  font: inherit;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.member-edit-btn.is-add:hover {
-  background: var(--accent);
-  color: var(--text-head);
-}
-
-.member-edit-btn.is-remove:hover {
-  background: #a33a3a;
-  color: var(--text-head);
-}
-
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 170px;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.history-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  background: var(--bg-deep);
-}
-
-.history-art {
-  width: 64px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 2px;
-  background: var(--bg-app);
-  object-fit: cover;
-}
-
-.history-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.history-game {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-head);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.history-meta {
-  margin-top: 2px;
-  color: var(--text-dim);
-  font-size: 11px;
-}
-
-.history-empty {
-  padding: 8px 10px;
-  color: var(--text-dim);
-  font-size: 12px;
-}
-
-.modal-error {
-  color: #ff6b6b;
-  font-size: 12px;
-}
-
-/* Pushes Cancel and Save away from the destructive action */
-.modal-spacer {
-  flex: 1;
-}
-
-.modal-actions {
-  align-items: center;
 }
 
 .btn-danger {
@@ -2891,32 +2528,6 @@ button.vs-card:focus-visible {
 .btn-danger:hover {
   background: rgba(210, 106, 106, 0.15);
   color: #ff8a8a;
-}
-
-/* Add-a-friend field, revealed by its button */
-.add-friend {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-}
-
-.add-friend-row {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-}
-
-.add-friend-row .field-input {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-}
-
-/* The native dropdown arrow only shows on focus in some browsers, so the
-   field says what it does */
-.add-friend-row .field-input::placeholder {
-  color: var(--text-dim);
 }
 
 /* Session id under the lobby's group name: there when you need it to share,

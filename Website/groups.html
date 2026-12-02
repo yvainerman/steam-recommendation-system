@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Groups</title>
+  <title>Group Session</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 
@@ -12,20 +12,13 @@
   <div class="page">
 
     <header class="header">
-      <div class="header-top">
-        <div class="site-logo">Steam Recommendation</div>
-      </div>
-      <div class="header-mid">
-        <div class="box header-nav-icon"></div>
-        <nav class="header-nav">
-          <a href="index.html">HOME</a>
-          <a href="groups.html" class="is-active">GROUPS</a>
-          <a href="friends.html">FRIENDS</a>
-          <a href="games.html">GAMES</a>
-        </nav>
+      <div class="header-bar">
+        <a class="site-brand" href="index.html" aria-label="Steam Recommendation home">
+          <img class="site-logo-img" src="assets/Logo.png" alt="" />
+          <span class="site-logo">Steam Recommendation</span>
+        </a>
         <div class="header-actions" id="header-actions"></div>
       </div>
-      <div class="header-buffer"></div>
     </header>
 
     <div class="body-row">
@@ -38,27 +31,17 @@
 
           <p class="lobby-note" id="lobby-loading">Loading session...</p>
 
+          <!-- No session in the URL: start one and get an invite link -->
           <div id="lobby-empty" hidden>
-            <!-- Groups this account has played with before -->
-            <div id="your-groups-block">
-              <div class="section-head">
-                <h2 class="section-title">Your groups</h2>
-                <button type="button" class="btn btn-sm" id="new-group">New group</button>
-              </div>
-              <ul class="group-picks" id="your-groups"></ul>
-              <p class="lobby-note" id="your-groups-empty" hidden>
-                No saved groups yet. Make one and it will be here next time.
-              </p>
-            </div>
-
             <div class="section-head">
               <h1 class="section-title">Start a group session</h1>
             </div>
-
-            <ul class="friend-picker" id="friend-picker"></ul>
-            <p class="lobby-note" id="picker-note">Pick at least one friend.</p>
+            <p class="lobby-note">
+              You'll get an invite link to send to your group. Anyone who opens it signs in
+              with Steam and goes straight to the group vote.
+            </p>
             <div class="lobby-actions">
-              <button type="button" class="btn btn-primary" id="create-session" disabled>Start session</button>
+              <button type="button" class="btn btn-primary" id="create-session">Start session</button>
             </div>
           </div>
 
@@ -81,9 +64,15 @@
                 <p class="lobby-id" id="lobby-id"></p>
               </div>
               <div class="lobby-copy">
-                <button type="button" class="btn btn-sm" id="copy-link">Copy link</button>
+                <button type="button" class="btn btn-sm" id="copy-link">Copy invite link</button>
                 <span class="copy-msg" id="copy-msg" hidden>Copied!</span>
               </div>
+            </div>
+
+            <div class="invite-box">
+              <label class="field-label" for="invite-url">Invite link</label>
+              <input type="text" class="field-input invite-url" id="invite-url" readonly />
+              <p class="lobby-note">Send this to your group. They'll sign in with Steam and land on the group vote.</p>
             </div>
 
             <ul class="member-list" id="member-list"></ul>
@@ -128,6 +117,7 @@
 
           <div class="dev-panel" id="dev-panel" hidden>
             <span class="dev-label">Dev only</span>
+            <button type="button" class="btn btn-sm btn-muted" id="dev-add-player">Add a test player</button>
             <button type="button" class="btn btn-sm btn-muted" id="dev-toggle">Toggle all surveys done</button>
             <button type="button" class="btn btn-sm btn-muted" id="dev-close">Close as host</button>
           </div>
@@ -143,55 +133,6 @@
     </footer>
 
   </div>
-
-  <!-- Create and edit both run through this one dialog -->
-  <dialog class="modal modal-wide" id="group-modal" aria-labelledby="group-modal-title">
-    <div class="modal-form">
-      <h2 class="modal-title" id="group-modal-title">Manage group</h2>
-      <p class="modal-note" id="group-stats"></p>
-
-      <label class="field">
-        <span class="field-label">Group name</span>
-        <input type="text" id="group-name" class="field-input" autocomplete="off" maxlength="60" />
-      </label>
-
-      <div class="modal-section">
-        <div class="section-head">
-          <h3 class="section-title">Members</h3>
-        </div>
-        <ul class="member-edit-list" id="group-members"></ul>
-      </div>
-
-      <div class="add-friend">
-        <button type="button" class="btn btn-sm" id="group-add-toggle">Add a friend</button>
-
-        <!-- Revealed by the button. The datalist is the autofill dropdown -->
-        <div class="add-friend-row" id="group-add-row" hidden>
-          <input type="text" id="group-add-input" class="field-input" list="friend-options"
-            placeholder="Start typing a name" autocomplete="off" />
-          <datalist id="friend-options"></datalist>
-          <button type="button" class="btn btn-sm btn-primary" id="group-add-confirm">Add</button>
-        </div>
-        <p class="modal-note" id="group-add-note" hidden></p>
-      </div>
-
-      <div class="modal-section" id="group-history-block">
-        <div class="section-head">
-          <h3 class="section-title">Previously played</h3>
-        </div>
-        <ul class="history-list" id="group-history"></ul>
-      </div>
-
-      <p class="modal-error" id="group-error" hidden></p>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-sm btn-danger" id="group-delete">Delete group</button>
-        <span class="modal-spacer"></span>
-        <button type="button" class="btn btn-sm btn-muted" id="group-cancel">Cancel</button>
-        <button type="button" class="btn btn-sm btn-primary" id="group-save">Save</button>
-      </div>
-    </div>
-  </dialog>
 
   <script type="module" src="js/groups.js"></script>
 </body>

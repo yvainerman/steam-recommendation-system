@@ -12,20 +12,13 @@
   <div class="page">
 
     <header class="header">
-      <div class="header-top">
-        <div class="site-logo">Steam Recommendation</div>
-      </div>
-      <div class="header-mid">
-        <div class="box header-nav-icon"></div>
-        <nav class="header-nav">
-          <a href="index.html">HOME</a>
-          <a href="groups.html">GROUPS</a>
-          <a href="friends.html">FRIENDS</a>
-          <a href="games.html">GAMES</a>
-        </nav>
+      <div class="header-bar">
+        <a class="site-brand" href="index.html" aria-label="Steam Recommendation home">
+          <img class="site-logo-img" src="assets/Logo.png" alt="" />
+          <span class="site-logo">Steam Recommendation</span>
+        </a>
         <div class="header-actions" id="header-actions"></div>
       </div>
-      <div class="header-buffer"></div>
     </header>
 
     <main class="main-content survey-page">
@@ -93,11 +86,21 @@
         </div>
       </section>
 
+      <!-- An invite link that can't be used: finished, full, or no such session -->
+      <section class="survey-done" id="step-unavailable" hidden>
+        <h1 class="section-title">Session unavailable</h1>
+        <p class="survey-summary" id="unavailable-note"></p>
+        <div class="survey-actions">
+          <a class="btn btn-primary" href="index.html">Go to main page</a>
+        </div>
+      </section>
+
       <div class="dev-panel" id="dev-panel" hidden>
         <span class="dev-label">Dev only</span>
         <span class="dev-note" id="dev-playing-as"></span>
         <button type="button" class="btn btn-sm btn-muted" id="dev-bots">Bots: on</button>
         <button type="button" class="btn btn-sm btn-muted" id="dev-reset">Reset vote</button>
+        <button type="button" class="btn btn-sm btn-muted" id="dev-add-player">Add a test player</button>
         <span class="dev-links" id="dev-open-as"></span>
       </div>
 

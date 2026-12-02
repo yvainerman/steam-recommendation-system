@@ -1,4 +1,4 @@
-import { login, isLoggedIn, takeReturnTo } from "./auth.js";
+import { login, isLoggedIn, peekReturnTo, takeReturnTo } from "./auth.js";
 import { USE_MOCK } from "./api.js";
 
 // Real Steam OpenID has to start on the backend, so until that endpoint exists
@@ -16,6 +16,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (isLoggedIn()) {
     goAfterLogin();
     return;
+  }
+
+  // Invite links point at the survey, so that's how an invited visitor shows up
+  if (/survey\.html\?.*session=/.test(peekReturnTo())) {
+    document.getElementById("invite-note").hidden = false;
   }
 
   const steamBtn = document.getElementById("steam-login");

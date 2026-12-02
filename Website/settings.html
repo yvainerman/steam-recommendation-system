@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="header">
+      <div class="header-bar">
+        <a class="site-brand" href="index.html" aria-label="Steam Recommendation home">
+          <span class="box header-nav-icon" aria-hidden="true"></span>
+          <span class="site-logo">Steam Recommendation</span>
+        </a>
+        <div class="header-actions" id="header-actions"></div>
+      </div>
+    </header>
+
+    <div class="body-row">
+      <!-- Filled by js/sidebar.js -->
+      <aside class="sidebar" id="sidebar"></aside>
+
+      <main class="dash settings-page">
+
+        <h1 class="section-title">Settings</h1>
+
+        <section class="panel">
+          <h2 class="panel-title">Steam account</h2>
+          <div class="dash-head">
+            <img id="user-avatar" class="avatar" src="assets/avatar-placeholder.svg" alt="" />
+            <div>
+              <div id="user-name" class="dash-name">Loading...</div>
+              <div id="user-meta" class="dash-meta"></div>
+              <div id="user-id" class="dash-meta"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Game library</h2>
+          <p class="settings-note">
+            Bought something new or changed your Steam privacy settings? Refresh to pull your
+            library again. Only games on a public profile can be read.
+          </p>
+          <div class="settings-row">
+            <button type="button" class="btn" id="refresh-library">Refresh library</button>
+            <span class="settings-status" id="refresh-status" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Sign out</h2>
+          <p class="settings-note">
+            Signs you out of this site on this browser. Your Steam account isn't affected.
+          </p>
+          <div class="settings-row">
+            <button type="button" class="btn btn-danger" id="logout">Log out</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="footer">
+      <span class="footer-item"><span class="footer-dot"></span>Running on mock data</span>
+      <span class="footer-item">Senior Capstone Project</span>
+    </footer>
+
+  </div>
+  <script type="module" src="js/settings.js"></script>
+</body>
+
+</html>

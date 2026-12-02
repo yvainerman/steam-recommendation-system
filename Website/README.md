@@ -38,13 +38,25 @@ Sign-in
 
 Came from a link?
 - No -> Main page
+- Shelves: On sale recommendations, New games for you, Recent group picks
+  (only once the user has finished a group vote), Popular multiplayer games
 - Yes -> Is the session open and not full?
   - No -> Session unavailable -> Main page
-  - Yes -> Add the user to the session -> Session lobby
+  - Yes -> Add the user to the session -> Group vote (survey.html)
+
+There is no friends list. The only way into a group is the host's invite link,
+which points at survey.html?session=<id>. A signed-out visitor is sent to sign
+in with Steam first and then brought straight back to the vote.
+
+Header and sidebar
+- Header: logo, "Steam Recommendation" (both link home), and the profile menu
+  (Home, Settings, Log out)
+- Left sidebar: the user's games only
 
 Main page
-- Start session -> Create the session and its invite link -> Session lobby (auto)
-- Settings
+- Start session -> Create the session -> Session lobby (auto), where the host
+  copies the invite link and sets the group-wide settings
+- Settings (from the profile menu)
   - Refresh library -> Load profile + library
   - Log out / unlink account -> leaves the site
 
@@ -84,13 +96,16 @@ Automated tests (plain Node 22, nothing to install), from the repo root:
 
 They fake the clock, so a full game with 10 second timers runs instantly.
 
-By hand, on survey.html (the dev panel at the bottom of the page):
+By hand, start a session from the home page, then use the dev panel at the
+bottom of the lobby or survey page:
+- Add a test player - stands in for someone opening the invite link. Test
+  players come from mock/guests.json.
 - Bots: on - anyone without a tab open is played by a bot that readies up,
   votes at a random moment, and sometimes sits a matchup out. Good for a
   solo run.
 - Bots: off - other players do nothing, so the timer running out and coin
   flips can be checked.
-- Open as <friend> - opens a new tab that plays as that member. Put the tabs
+- Open as <player> - opens a new tab that plays as that member. Put the tabs
   side by side to see the votes, reveal and timer stay in step. A member with
   a tab open stops being a bot.
 - Reset vote - back to the ready-up screen.

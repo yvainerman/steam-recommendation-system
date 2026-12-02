@@ -74,158 +74,60 @@ export function getLibrary() {
   return loadJSON(endpoint("library.json", "/me/games"));
 }
 
-/* ---------- saved groups ---------- */
-
-// A group is a named, reusable set of people. Play sessions reference one by
-// groupId, so renaming or editing a group doesn't disturb its history
-//
-// TODO: confirm with backend whether the stats below (timesPlayed, lastPlayedAt,
-// lastPick) come back on the group itself or have to be derived here
-
-export async function getGroups() {
-  if (!USE_MOCK) {
-    return loadJSON(`${API_BASE}/groups`);
+// Asks the backend to pull the library from Steam again (new purchases, a
+// profile that just went public). The mock has nothing to pull, so it just
+// reports back
+export async function refreshLibrary() {
+  if (USE_MOCK) {
+    console.log("refreshLibrary");
+    return { ok: true };
   }
-
-  const groups = await readMockGroups();
-  const { sessions } = await getPastSessions();
-  return { groups: groups.map((group) => withStats(group, sessions)) };
+  return send("POST", "/me/games/refresh");
 }
 
-export async function getGroup(groupId) {
-  if (!USE_MOCK) {
-    return loadJSON(`${API_BASE}/groups/${groupId}`);
-  }
+/* ---------- home page shelves ---------- */
 
-  const groups = await readMockGroups();
-  const group = groups.find((g) => g.id === groupId);
-  if (!group) throw new Error(`No such group: ${groupId}`);
+// Games this user doesn't own yet that suit their library. Each carries tags
+// and price; the page decides which are deals and why each one fits
+export async function getGamesForYou() {
+  if (!USE_MOCK) return loadJSON(`${API_BASE}/me/recommendations`);
 
-  const { sessions } = await getPastSessions();
-  return withStats(group, sessions);
+  const [data, library] = await Promise.all([
+    loadJSON(`${MOCK_BASE}/for-you.json`),
+    getLibrary(),
+  ]);
+  const owned = new Set((library.games || []).map((g) => g.appId));
+  return { games: (data.games || []).filter((g) => !owned.has(g.appId)) };
 }
 
-// What this group has played before, newest first
-export async function getGroupHistory(groupId) {
-  if (!USE_MOCK) {
-    return loadJSON(`${API_BASE}/groups/${groupId}/sessions`);
-  }
+// What's being played together on Steam right now, most popular first
+export function getPopularMultiplayer() {
+  return loadJSON(endpoint("popular-multiplayer.json", "/games/popular?category=multiplayer"));
+}
 
-  const { sessions } = await getPastSessions();
+// The winners of group votes this user took part in, newest first. Empty
+// until they've finished a vote
+export async function getMyGroupPicks() {
+  if (!USE_MOCK) return loadJSON(`${API_BASE}/me/group-picks`);
+
+  const { steamId } = await getAuthSession();
+  let picks = [];
+  try {
+    picks = JSON.parse(localStorage.getItem(MOCK_PICKS)) || [];
+  } catch {
+    picks = [];
+  }
   return {
-    sessions: sessions
-      .filter((session) => session.groupId === groupId)
+    picks: picks
+      .filter((pick) => (pick.participants || []).includes(steamId))
       .sort((a, b) => b.playedAt.localeCompare(a.playedAt)),
   };
 }
 
-export async function createGroup(name, memberSteamIds = []) {
-  if (!USE_MOCK) {
-    return send("POST", "/groups", { name, memberSteamIds });
-  }
-
-  const [groups, roster] = await Promise.all([readMockGroups(), memberRoster()]);
-  const auth = await getAuthSession();
-
-  const created = {
-    id: `grp_${Math.random().toString(36).slice(2, 8)}`,
-    name: name || "New group",
-    ownerSteamId: auth.steamId,
-    createdAt: new Date().toISOString(),
-    // The owner is always in their own group, listed first
-    members: [auth.steamId, ...memberSteamIds.filter((id) => id !== auth.steamId)]
-      .map((id) => roster.get(id))
-      .filter(Boolean),
-  };
-
-  writeMockGroups([...groups, created]);
-  console.log("createGroup", created);
-  return created;
-}
-
-export async function renameGroup(groupId, name) {
-  if (!USE_MOCK) {
-    return send("PATCH", `/groups/${groupId}`, { name });
-  }
-
-  const groups = await readMockGroups();
-  const updated = groups.map((group) =>
-    group.id === groupId ? { ...group, name } : group
-  );
-  writeMockGroups(updated);
-  console.log("renameGroup", { groupId, name });
-  return updated.find((group) => group.id === groupId);
-}
-
-// Add and remove both go through one call, so the caller never has to diff
-export async function setGroupMembers(groupId, memberSteamIds) {
-  if (!USE_MOCK) {
-    return send("PUT", `/groups/${groupId}/members`, { memberSteamIds });
-  }
-
-  const [groups, roster] = await Promise.all([readMockGroups(), memberRoster()]);
-  const updated = groups.map((group) =>
-    group.id === groupId
-      ? {
-          ...group,
-          members: memberSteamIds.map((id) => roster.get(id)).filter(Boolean),
-        }
-      : group
-  );
-  writeMockGroups(updated);
-  console.log("setGroupMembers", { groupId, memberSteamIds });
-  return updated.find((group) => group.id === groupId);
-}
-
-export async function deleteGroup(groupId) {
-  if (!USE_MOCK) {
-    return send("DELETE", `/groups/${groupId}`);
-  }
-
-  const groups = await readMockGroups();
-  writeMockGroups(groups.filter((group) => group.id !== groupId));
-  console.log("deleteGroup", { groupId });
-  return { ok: true };
-}
-
-// Past sessions carry what a group actually played, so the counts are derived
-// rather than stored twice
-function withStats(group, sessions) {
-  const mine = sessions
-    .filter((session) => session.groupId === group.id)
-    .sort((a, b) => b.playedAt.localeCompare(a.playedAt));
-
-  return {
-    ...group,
-    timesPlayed: mine.length,
-    lastPlayedAt: mine.length > 0 ? mine[0].playedAt : null,
-    lastPick: mine.length > 0 ? mine[0].topPick : null,
-  };
-}
-
-// steamId -> {steamId, displayName, avatarUrl} for the account and its friends
-async function memberRoster() {
-  const user = await getUser();
-  const roster = new Map();
-  roster.set(user.steamId, {
-    steamId: user.steamId,
-    displayName: user.displayName,
-    avatarUrl: user.avatarUrl,
-  });
-  for (const friend of user.friends || []) {
-    roster.set(friend.steamId, {
-      steamId: friend.steamId,
-      displayName: friend.displayName,
-      avatarUrl: friend.avatarUrl,
-    });
-  }
-  return roster;
-}
-
 /* ---------- play sessions (a group gathering to play) ---------- */
 
-// TODO: decide whether these stay as throwaway link sessions or whether a group can
-// be saved and reused. A saved group would probably just be a play session with a name
+// Every session is a one-off: the host starts it, shares the invite link, and
+// it's over once the group has its recommendations
 // TODO: decide how long a play session lives before it expires
 
 // TODO: confirm the real cap with the backend. The lobby only needs the number
@@ -313,24 +215,19 @@ export async function setSessionFilters(playSessionId, filters) {
   return getPlaySession(playSessionId);
 }
 
-export async function createPlaySession(memberSteamIds = [], group = null) {
+// Nobody is picked up front: the host starts a session alone, then shares the
+// invite link, and each person who opens it joins as they sign in
+export async function createPlaySession() {
   if (!USE_MOCK) {
-    return send("POST", "/play-sessions", {
-      memberSteamIds,
-      groupId: group ? group.id : null,
-    });
+    return send("POST", "/play-sessions");
   }
 
   const [auth, user] = await Promise.all([getAuthSession(), getUser()]);
-  const invited = (user.friends || []).filter((f) =>
-    memberSteamIds.includes(f.steamId)
-  );
 
   const created = {
     id: `ps_${Math.random().toString(36).slice(2, 8)}`,
     hostSteamId: auth.steamId,
-    groupId: group ? group.id : null,
-    groupName: group ? group.name : null,
+    groupName: null,
     createdAt: new Date().toISOString(),
     status: "waiting_for_surveys",
     capacity: SESSION_CAPACITY,
@@ -342,20 +239,35 @@ export async function createPlaySession(memberSteamIds = [], group = null) {
         avatarUrl: user.avatarUrl,
         surveyDone: false,
       },
-      // Everyone starts waiting, since the host's filters lock as soon as
-      // anyone finishes. The dev toggle in the lobby fills the rest in
-      ...invited.map((f) => ({
-        steamId: f.steamId,
-        displayName: f.displayName,
-        avatarUrl: f.avatarUrl,
-        surveyDone: false,
-      })),
     ],
   };
 
   writeMockSession(created);
-  console.log("createPlaySession", { memberSteamIds, created });
+  console.log("createPlaySession", created);
   return created;
+}
+
+// What the host sends out. It opens the survey, and anyone signed out is
+// bounced through login first and brought back here (see guard.js)
+export function inviteUrl(playSessionId) {
+  const url = new URL("survey.html", window.location.href);
+  url.search = `?session=${encodeURIComponent(playSessionId)}`;
+  return url.href;
+}
+
+// Why an invite link won't let this user in, or null if it will. Someone
+// already in the session always gets back in, full or not
+export function joinBlockedReason(session, steamId) {
+  const members = Array.isArray(session.members) ? session.members : [];
+  const capacity = session.capacity || SESSION_CAPACITY;
+  if (members.some((m) => m.steamId === steamId)) return null;
+  if (session.status === "closed" || session.status === "complete") {
+    return "This session has already finished.";
+  }
+  if (members.length >= capacity) {
+    return `This session is full (${members.length} of ${capacity} players).`;
+  }
+  return null;
 }
 
 // The home page asks "is anything already going on?" without knowing an id
@@ -372,12 +284,22 @@ export async function getActivePlaySession() {
   return applyDevOverrides(stored);
 }
 
+// Adds the signed-in user to the session. Safe to call for someone already in it
 export async function joinPlaySession(playSessionId) {
-  if (USE_MOCK) {
-    console.log("joinPlaySession", { playSessionId });
-    return getPlaySession(playSessionId);
+  if (!USE_MOCK) {
+    return send("POST", `/play-sessions/${playSessionId}/members`);
   }
-  return send("POST", `/play-sessions/${playSessionId}/members`);
+
+  const auth = await getAuthSession();
+  const stored = readMockSession();
+  if (stored && stored.id === playSessionId) {
+    if (!stored.members.some((m) => m.steamId === auth.steamId)) {
+      stored.members.push({ ...(await mockPerson(auth.steamId)), surveyDone: false });
+      writeMockSession(stored);
+    }
+  }
+  console.log("joinPlaySession", { playSessionId, steamId: auth.steamId });
+  return getPlaySession(playSessionId);
 }
 
 // The host closing the lobby is what sends every other member to the results,
@@ -579,6 +501,26 @@ function recordMockVote(playSessionId, state) {
     champion: state.champion,
   };
   writeMockSession(stored);
+
+  // Feeds "Recent group picks" on the home page, one entry per session
+  const winner = state.seeds.find((g) => g.appId === state.champion);
+  if (winner) {
+    let picks = [];
+    try {
+      picks = JSON.parse(localStorage.getItem(MOCK_PICKS)) || [];
+    } catch {
+      picks = [];
+    }
+    picks = picks.filter((pick) => pick.playSessionId !== playSessionId);
+    picks.push({
+      playSessionId,
+      playedAt: new Date(clock()).toISOString(),
+      playerCount: state.participants.length,
+      participants: [...state.participants],
+      game: { appId: winner.appId, name: winner.name },
+    });
+    localStorage.setItem(MOCK_PICKS, JSON.stringify(picks));
+  }
 }
 
 function setMockSessionStatus(playSessionId, status) {
@@ -704,7 +646,7 @@ async function fitToSession(data, session) {
 
 // The signed-in account owns exactly what its library says; everyone else
 // falls back to the stable stand-in below. Reads the real account rather than
-// getAuthSession(), so a dev tab playing as a friend sees the same owners
+// getAuthSession(), so a dev tab playing as a guest sees the same owners
 async function ownershipCheck() {
   const { steamId: mySteamId } = await loadJSON(endpoint("auth-session.json", "/session"));
   let mine = new Set();
@@ -718,14 +660,14 @@ async function ownershipCheck() {
     steamId === mySteamId ? mine.has(appId) : ownsInMock(steamId, appId);
 }
 
-// Stand-in for a friend's library: stable per person and game, so the same
+// Stand-in for another player's library: stable per person and game, so the same
 // member owns the same games every time the page is opened
 function ownsInMock(steamId, appId) {
   // Roughly two thirds of a catalogue, which keeps overlaps believable
   return mockHash(`${steamId}:${appId}`) % 10 >= 3;
 }
 
-// Stand-in for a friend's survey budget until they've actually answered
+// Stand-in for another player's survey budget until they've actually answered
 function mockBudget(steamId) {
   return [null, 40, 20, null, 10][mockHash(`budget:${steamId}`) % 5];
 }
@@ -744,33 +686,9 @@ export function getPastSessions() {
 // that follows, so the mock keeps the current one in localStorage
 const MOCK_STORE = "womm.mockPlaySession";
 
-// Edited groups have to survive a reload for the demo to feel real, so the
-// mock keeps the whole list in localStorage once anything changes
-const MOCK_GROUPS = "womm.mockGroups";
-
-async function readMockGroups() {
-  try {
-    const stored = localStorage.getItem(MOCK_GROUPS);
-    if (stored) return JSON.parse(stored);
-  } catch (err) {
-    console.error("Could not read the saved groups:", err);
-  }
-  const data = await loadJSON(`${MOCK_BASE}/groups.json`);
-  return data.groups || [];
-}
-
-function writeMockGroups(groups) {
-  try {
-    localStorage.setItem(MOCK_GROUPS, JSON.stringify(groups));
-  } catch (err) {
-    console.error("Could not save the groups:", err);
-  }
-}
-
-// Dev helper: throw away local edits and go back to groups.json
-export function resetMockGroups() {
-  localStorage.removeItem(MOCK_GROUPS);
-}
+// Finished votes, so the home page's "Recent group picks" has something real
+// to show once the user has been through one
+const MOCK_PICKS = "womm.mockGroupPicks";
 
 function readMockSession() {
   try {
@@ -793,6 +711,46 @@ function clearMockSession() {
 }
 
 /* ---------- dev-only mock helpers ---------- */
+
+// Stand-ins for the people who'd open the host's invite link. A dev tab opened
+// with ?as=<steamId> plays as one of them
+async function mockGuests() {
+  const data = await loadJSON(`${MOCK_BASE}/guests.json`);
+  return data.guests || [];
+}
+
+// Name and avatar for whoever is joining: the real account, or a guest
+async function mockPerson(steamId) {
+  const user = await getUser();
+  if (steamId === user.steamId) {
+    return { steamId, displayName: user.displayName, avatarUrl: user.avatarUrl };
+  }
+  const guest = (await mockGuests()).find((g) => g.steamId === steamId);
+  return guest
+    ? { steamId, displayName: guest.displayName, avatarUrl: guest.avatarUrl }
+    : { steamId, displayName: "Guest", avatarUrl: "assets/avatar-placeholder.svg" };
+}
+
+// Stands in for someone opening the invite link, so a vote can be tested solo.
+// Returns the guest who joined, or null when everyone is in or it's full
+export async function devAddMockPlayer(playSessionId) {
+  const stored = readMockSession();
+  if (!stored || stored.id !== playSessionId) return null;
+  if (joinBlockedReason(stored, null)) return null;
+
+  const taken = new Set(stored.members.map((m) => m.steamId));
+  const next = (await mockGuests()).find((g) => !taken.has(g.steamId));
+  if (!next) return null;
+
+  stored.members.push({
+    steamId: next.steamId,
+    displayName: next.displayName,
+    avatarUrl: next.avatarUrl,
+    surveyDone: false,
+  });
+  writeMockSession(stored);
+  return next;
+}
 
 // The mock's clock, swappable so tests can fast-forward through a vote
 let clock = () => Date.now();

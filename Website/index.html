@@ -12,20 +12,13 @@
   <div class="page">
 
     <header class="header">
-      <div class="header-top">
-        <div class="site-logo">Steam Recommendation</div>
-      </div>
-      <div class="header-mid">
-        <div class="box header-nav-icon"></div>
-        <nav class="header-nav">
-          <a href="index.html" class="is-active">HOME</a>
-          <a href="groups.html">GROUPS</a>
-          <a href="friends.html">FRIENDS</a>
-          <a href="games.html">GAMES</a>
-        </nav>
+      <div class="header-bar">
+        <a class="site-brand" href="index.html" aria-label="Steam Recommendation home">
+          <img class="site-logo-img" src="assets/Logo.png" alt="" />
+          <span class="site-logo">Steam Recommendation</span>
+        </a>
         <div class="header-actions" id="header-actions"></div>
       </div>
-      <div class="header-buffer"></div>
     </header>
 
     <div class="body-row">
@@ -34,16 +27,9 @@
 
       <main class="main-content">
 
-        <!-- Only rendered when a session is actually open -->
-        <section class="resume" id="resume" hidden>
-          <div>
-            <div class="resume-label">Session in progress</div>
-            <div class="resume-meta" id="resume-meta"></div>
-          </div>
-          <a class="btn btn-primary" id="resume-link" href="groups.html">Rejoin</a>
-        </section>
-
         <section class="hero">
+          <!-- Filled by js/home.js with the user's most played games -->
+          <div class="hero-art" id="hero-art" aria-hidden="true"></div>
           <h1 class="hero-title">STEAM GROUP RECOMMENDER</h1>
           <p class="hero-sub">
             What should we play together tonight? Sync your group's Steam libraries,
@@ -51,8 +37,8 @@
             game for everyone in your group.
           </p>
           <div class="hero-actions">
-            <button type="button" id="start-session" class="btn btn-primary">Start a Group Session</button>
-            <button type="button" id="how-toggle" class="btn" aria-expanded="false"
+            <button type="button" id="start-session" class="btn btn-primary btn-hero">Start a Group Session</button>
+            <button type="button" id="how-toggle" class="btn btn-hero-alt" aria-expanded="false"
               aria-controls="how-it-works">How It Works</button>
           </div>
 
@@ -67,11 +53,11 @@
                   </li>
                   <li class="step">
                     <span class="step-num">2</span>
-                    Invite your friends and put them together in a group.
+                    Start a session and send the invite link to your group.
                   </li>
                   <li class="step">
                     <span class="step-num">3</span>
-                    Everyone answers a short survey about what they're in the mood for.
+                    Everyone signs in from the link and votes on games together.
                   </li>
                   <li class="step">
                     <span class="step-num">4</span>
@@ -89,38 +75,10 @@
         <!-- One band holding both shelves -->
         <div class="band">
 
-        <section class="shelf" id="overlap-shelf" hidden>
-          <div class="shelf-head">
-            <h2 class="shelf-title">Because You All Own It</h2>
-            <div class="shelf-nav">
-              <button type="button" class="shelf-arrow" id="overlap-prev" aria-label="Scroll left"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" class="shelf-arrow" id="overlap-next" aria-label="Scroll right"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-          </div>
-          <div class="shelf-scroll">
-            <ul class="shelf-row" id="overlap-row"></ul>
-            <!-- Fades the card the row cuts off, so it reads as "more this way" -->
-            <div class="shelf-edge" id="overlap-edge" aria-hidden="true"></div>
-          </div>
-        </section>
-
-        <section class="shelf" id="groups-shelf" hidden>
-          <div class="shelf-head">
-            <h2 class="shelf-title">My Groups</h2>
-            <div class="shelf-nav">
-              <button type="button" class="shelf-arrow" id="groups-prev" aria-label="Scroll left"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" class="shelf-arrow" id="groups-next" aria-label="Scroll right"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-          </div>
-          <div class="shelf-scroll">
-            <ul class="shelf-row" id="group-row"></ul>
-            <div class="shelf-edge" id="groups-edge" aria-hidden="true"></div>
-          </div>
-        </section>
-
+        <!-- Discounted games you don't own that fit your library -->
         <section class="shelf" id="sale-shelf" hidden>
           <div class="shelf-head">
-            <h2 class="shelf-title">On Sale For Your Groups</h2>
+            <h2 class="shelf-title">On Sale Recommendations</h2>
             <div class="shelf-nav">
               <button type="button" class="shelf-arrow" id="sale-prev" aria-label="Scroll left"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button type="button" class="shelf-arrow" id="sale-next" aria-label="Scroll right"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -128,7 +86,56 @@
           </div>
           <div class="shelf-scroll">
             <ul class="shelf-row" id="sale-row"></ul>
+            <!-- Fades the card the row cuts off, so it reads as "more this way" -->
             <div class="shelf-edge" id="sale-edge" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- Full-price games you don't own that fit your library -->
+        <section class="shelf" id="new-shelf" hidden>
+          <div class="shelf-head">
+            <h2 class="shelf-title">New Games For You</h2>
+            <div class="shelf-nav">
+              <button type="button" class="shelf-arrow" id="new-prev" aria-label="Scroll left"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="shelf-arrow" id="new-next" aria-label="Scroll right"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+          <div class="shelf-scroll">
+            <ul class="shelf-row" id="new-row"></ul>
+            <!-- Fades the card the row cuts off, so it reads as "more this way" -->
+            <div class="shelf-edge" id="new-edge" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- Winners of votes you took part in. Hidden until you've finished one -->
+        <section class="shelf" id="picks-shelf" hidden>
+          <div class="shelf-head">
+            <h2 class="shelf-title">Recent Group Picks</h2>
+            <div class="shelf-nav">
+              <button type="button" class="shelf-arrow" id="picks-prev" aria-label="Scroll left"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="shelf-arrow" id="picks-next" aria-label="Scroll right"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+          <div class="shelf-scroll">
+            <ul class="shelf-row" id="picks-row"></ul>
+            <!-- Fades the card the row cuts off, so it reads as "more this way" -->
+            <div class="shelf-edge" id="picks-edge" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <!-- Most played multiplayer games on Steam -->
+        <section class="shelf" id="popular-shelf" hidden>
+          <div class="shelf-head">
+            <h2 class="shelf-title">Popular Multiplayer Games</h2>
+            <div class="shelf-nav">
+              <button type="button" class="shelf-arrow" id="popular-prev" aria-label="Scroll left"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="shelf-arrow" id="popular-next" aria-label="Scroll right"><svg class="shelf-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+          <div class="shelf-scroll">
+            <ul class="shelf-row" id="popular-row"></ul>
+            <!-- Fades the card the row cuts off, so it reads as "more this way" -->
+            <div class="shelf-edge" id="popular-edge" aria-hidden="true"></div>
           </div>
         </section>
 

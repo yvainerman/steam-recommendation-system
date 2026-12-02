@@ -1,0 +1,244 @@
+{
+  "games": [
+    {
+      "rank": 1,
+      "appId": 730,
+      "name": "Counter-Strike 2",
+      "tags": [
+        "FPS",
+        "Competitive",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0,
+        "original": 0,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 2,
+      "appId": 570,
+      "name": "Dota 2",
+      "tags": [
+        "MOBA",
+        "Strategy",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0,
+        "original": 0,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 3,
+      "appId": 578080,
+      "name": "PUBG: BATTLEGROUNDS",
+      "tags": [
+        "Battle Royale",
+        "Shooter",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0,
+        "original": 0,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 4,
+      "appId": 1172470,
+      "name": "Apex Legends",
+      "tags": [
+        "Battle Royale",
+        "FPS",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0,
+        "original": 0,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 5,
+      "appId": 553850,
+      "name": "HELLDIVERS 2",
+      "tags": [
+        "Co-op",
+        "Shooter",
+        "Multiplayer"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99,
+        "original": 39.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 6,
+      "appId": 2767030,
+      "name": "Marvel Rivals",
+      "tags": [
+        "Hero Shooter",
+        "Competitive",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0,
+        "original": 0,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 7,
+      "appId": 252490,
+      "name": "Rust",
+      "tags": [
+        "Survival",
+        "Crafting",
+        "Multiplayer"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99,
+        "original": 39.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 8,
+      "appId": 1966720,
+      "name": "Lethal Company",
+      "tags": [
+        "Co-op",
+        "Horror",
+        "Survival"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 9.99,
+        "original": 9.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 9,
+      "appId": 359550,
+      "name": "Tom Clancy's Rainbow Six Siege",
+      "tags": [
+        "FPS",
+        "Tactical",
+        "Competitive"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 19.99,
+        "original": 19.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 10,
+      "appId": 548430,
+      "name": "Deep Rock Galactic",
+      "tags": [
+        "Co-op",
+        "FPS",
+        "Procedural"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 29.99,
+        "original": 29.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 11,
+      "appId": 1172620,
+      "name": "Sea of Thieves",
+      "tags": [
+        "Co-op",
+        "Adventure",
+        "Open World"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99,
+        "original": 39.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 12,
+      "appId": 3241660,
+      "name": "R.E.P.O.",
+      "tags": [
+        "Co-op",
+        "Horror",
+        "Party"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 9.99,
+        "original": 9.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 13,
+      "appId": 945360,
+      "name": "Among Us",
+      "tags": [
+        "Party",
+        "Social Deduction",
+        "Casual"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 4.99,
+        "original": 4.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 14,
+      "appId": 739630,
+      "name": "Phasmophobia",
+      "tags": [
+        "Co-op",
+        "Horror",
+        "Multiplayer"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 19.99,
+        "original": 19.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "rank": 15,
+      "appId": 1085660,
+      "name": "Destiny 2",
+      "tags": [
+        "FPS",
+        "Co-op",
+        "Free to Play"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 0,
+        "original": 0,
+        "discountPercent": 0
+      }
+    }
+  ]
+}

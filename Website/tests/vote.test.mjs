@@ -38,7 +38,7 @@ const { VOTE_MS, REVEAL_MS } = await import("../js/mock-vote.js");
 const HOST = "76561190000000001";
 let now = 0;
 let sessionId = null;
-let friends = [];
+let guests = [];
 
 // Acts as one member, the way a dev tab opened with ?as= does
 function as(steamId) {
@@ -57,16 +57,23 @@ beforeEach(async () => {
   api.devSetClock(() => now);
   api.devSetBots(false);
 
-  const user = await api.getUser();
-  friends = user.friends.slice(0, 3).map((f) => f.steamId);
-  // Wide-open settings, so budgets are the only thing shrinking the pool
-  const created = await api.createPlaySession(friends);
+  // The host starts alone, then three players join through the invite link
+  const roster = JSON.parse(await readFile(path.join(SITE, "mock/guests.json"), "utf8"));
+  guests = roster.guests.slice(0, 3).map((g) => g.steamId);
+  as(HOST);
+  const created = await api.createPlaySession();
   sessionId = created.id;
+  for (const id of guests) {
+    as(id);
+    await api.joinPlaySession(sessionId);
+  }
+  as(HOST);
+  // Wide-open settings, so budgets are the only thing shrinking the pool
   await api.setSessionFilters(sessionId, { maxBuyers: null, includedTags: [], excludedTags: [] });
 });
 
 async function readyEveryone(budget = null) {
-  for (const id of [HOST, ...friends]) {
+  for (const id of [HOST, ...guests]) {
     as(id);
     await api.setVoteReady(sessionId, { ready: true, budget });
   }
@@ -85,7 +92,7 @@ test("only the host can start, and only with two players ready", async () => {
   await api.setVoteReady(sessionId, { ready: true, budget: null });
   await assert.rejects(api.startVote(sessionId), /two players/);
 
-  as(friends[0]);
+  as(guests[0]);
   await api.setVoteReady(sessionId, { ready: true, budget: null });
   await assert.rejects(api.startVote(sessionId), /Only the host/);
 
@@ -100,7 +107,7 @@ test("only the host can start, and only with two players ready", async () => {
 
 test("budgets stay private", async () => {
   await readyEveryone(20);
-  as(friends[0]);
+  as(guests[0]);
   const view = await api.getVote(sessionId);
   assert.equal(view.myBudget, 20);
   assert.ok(view.players.every((p) => !("budget" in p)));
@@ -111,12 +118,12 @@ test("who voted for what stays hidden until the reveal", async () => {
   let view = await api.startVote(sessionId);
   const { index, a } = view.match;
 
-  as(friends[0]);
+  as(guests[0]);
   view = await api.castVote(sessionId, index, a.appId);
   assert.equal(view.match.myVote, a.appId);
   assert.equal(view.match.votedCount, 1);
   assert.equal(view.match.result, null);
-  assert.equal(view.players.find((p) => p.steamId === friends[0]).voted, true);
+  assert.equal(view.players.find((p) => p.steamId === guests[0]).voted, true);
 });
 
 test("the reveal comes early once everyone has voted", async () => {
@@ -124,7 +131,7 @@ test("the reveal comes early once everyone has voted", async () => {
   let view = await api.startVote(sessionId);
   const { index, a, b } = view.match;
 
-  for (const [id, pick] of [[HOST, a], [friends[0], a], [friends[1], a], [friends[2], b]]) {
+  for (const [id, pick] of [[HOST, a], [guests[0], a], [guests[1], a], [guests[2], b]]) {
     as(id);
     view = await api.castVote(sessionId, index, pick.appId);
   }
@@ -167,7 +174,7 @@ test("late and double votes are refused", async () => {
   await api.castVote(sessionId, index, a.appId);
   await assert.rejects(api.castVote(sessionId, index, b.appId), /already voted/);
 
-  as(friends[0]);
+  as(guests[0]);
   advance(VOTE_MS + 1000);
   await assert.rejects(api.castVote(sessionId, index, a.appId), /over|Time/);
 });
@@ -175,12 +182,12 @@ test("late and double votes are refused", async () => {
 test("players who weren't ready watch instead of voting", async () => {
   as(HOST);
   await api.setVoteReady(sessionId, { ready: true, budget: null });
-  as(friends[0]);
+  as(guests[0]);
   await api.setVoteReady(sessionId, { ready: true, budget: null });
   as(HOST);
   const view = await api.startVote(sessionId);
 
-  as(friends[1]);
+  as(guests[1]);
   await assert.rejects(api.castVote(sessionId, view.match.index, view.match.a.appId), /watching/);
 });
 
@@ -230,4 +237,40 @@ test("a full game with bots runs to a champion and marks everyone done", async (
   const session = await api.getPlaySession(sessionId);
   assert.ok(session.members.every((m) => m.surveyDone));
   assert.equal(session.bracket.champion, view.champion.appId);
+
+  // The win shows up in "Recent group picks" for everyone who played
+  const { picks } = await api.getMyGroupPicks();
+  assert.equal(picks.length, 1);
+  assert.equal(picks[0].game.appId, view.champion.appId);
+  assert.equal(picks[0].playerCount, 4);
+});
+
+test("no group picks until a vote has been finished", async () => {
+  const { picks } = await api.getMyGroupPicks();
+  assert.deepEqual(picks, []);
+});
+
+test("opening the invite link twice doesn't add someone twice", async () => {
+  as(guests[0]);
+  await api.joinPlaySession(sessionId);
+  as(HOST);
+  const session = await api.getPlaySession(sessionId);
+  assert.equal(session.members.length, 4);
+  assert.equal(session.members.filter((m) => m.steamId === guests[0]).length, 1);
+});
+
+test("an invite link stops working once the session is full or finished", async () => {
+  // Two more test players brings it to the cap of six
+  assert.ok(await api.devAddMockPlayer(sessionId));
+  assert.ok(await api.devAddMockPlayer(sessionId));
+  let session = await api.getPlaySession(sessionId);
+  assert.equal(session.members.length, api.SESSION_CAPACITY);
+  assert.match(api.joinBlockedReason(session, "someone-new"), /full/);
+  assert.equal(await api.devAddMockPlayer(sessionId), null);
+  // Anyone already in can always get back in
+  assert.equal(api.joinBlockedReason(session, guests[0]), null);
+
+  await api.closePlaySession(sessionId);
+  session = await api.getPlaySession(sessionId);
+  assert.match(api.joinBlockedReason(session, "someone-new"), /finished/);
 });

@@ -3,6 +3,9 @@ import {
   VOTE_MS,
   VOTE_POLL_MS,
   getAuthSession,
+  getPlaySession,
+  joinPlaySession,
+  joinBlockedReason,
   getVote,
   setVoteReady,
   startVote,
@@ -11,12 +14,16 @@ import {
   devBotsOn,
   devSetBots,
   devPlayingAs,
+  devAddMockPlayer,
 } from "./api.js";
 import { formatPrice } from "./format.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
 
-requireLogin();
+// Invite links point here, so a signed-out visitor is sent to sign in with
+// Steam first and comes straight back. Nothing below runs for them, or they'd
+// join the session before signing in
+const signedIn = requireLogin();
 
 // The live group vote. The server (js/mock-vote.js for now) runs the clock and
 // the bracket; this page polls it, draws whatever phase it's in, and sends
@@ -50,6 +57,7 @@ const steps = {
   match: document.getElementById("step-match"),
   done: document.getElementById("step-done"),
   empty: document.getElementById("step-empty"),
+  unavailable: document.getElementById("step-unavailable"),
 };
 const budgetEl = document.getElementById("budget");
 const budgetValueEl = document.getElementById("budget-value");
@@ -558,7 +566,31 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// Opening the invite link is what joins someone to the session. Returns false
+// (and says why) when the link can't be used
+async function joinFromInvite() {
+  let session;
+  try {
+    session = await getPlaySession(playSessionId);
+  } catch (err) {
+    console.error("Could not load the session:", err);
+    session = null;
+  }
+  const reason = session
+    ? joinBlockedReason(session, mySteamId)
+    : "This invite link doesn't match a session.";
+  if (reason) {
+    document.getElementById("unavailable-note").textContent = reason;
+    progressEl.textContent = "";
+    show("unavailable");
+    return false;
+  }
+  await joinPlaySession(playSessionId);
+  return true;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  if (!signedIn) return;
   renderHeaderAccount();
 
   budgetEl.max = String(BUDGET_STOPS.length - 1);
@@ -585,6 +617,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("back-to-lobby").href =
       `groups.html?session=${encodeURIComponent(playSessionId)}`;
 
+    if (!(await joinFromInvite())) return;
+
     apply(await getVote(playSessionId));
     render();
     startPolling();
@@ -594,6 +628,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       renderDevPanel();
       document.getElementById("dev-bots").addEventListener("click", () => {
         devSetBots(!devBotsOn());
+        renderDevPanel();
+      });
+      // Stands in for someone else opening the invite link
+      document.getElementById("dev-add-player").addEventListener("click", async () => {
+        const added = await devAddMockPlayer(playSessionId);
+        if (!added) window.alert("No more test players can join this session.");
+        apply(await getVote(playSessionId));
+        render();
         renderDevPanel();
       });
       document.getElementById("dev-reset").addEventListener("click", async () => {

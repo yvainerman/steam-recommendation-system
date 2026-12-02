@@ -8,9 +8,8 @@ const PLACEHOLDER_AVATAR = "assets/avatar-placeholder.svg";
 
 // Where the menu goes. Log out is handled separately since it isn't a link
 const MENU_LINKS = [
-  ["dashboard.html", "Dashboard"],
-  ["games.html", "Your games"],
-  ["friends.html", "Friends"],
+  ["index.html", "Home"],
+  ["settings.html", "Settings"],
 ];
 
 function buildMenu(onLogout) {

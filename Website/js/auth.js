@@ -33,6 +33,11 @@ export function setReturnTo(path) {
   localStorage.setItem(RETURN, path);
 }
 
+// Looks without clearing, so login.html can tell an invited visitor apart
+export function peekReturnTo() {
+  return localStorage.getItem(RETURN) || "";
+}
+
 export function takeReturnTo() {
   const path = localStorage.getItem(RETURN);
   localStorage.removeItem(RETURN);
