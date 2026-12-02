@@ -140,7 +140,7 @@ body {
 
 .site-logo {
   font-family: "Motiva Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--text-head);
@@ -447,7 +447,7 @@ body {
   font-size: 40px;
   letter-spacing: 0.08em;
   color: var(--text-head);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 
@@ -456,14 +456,13 @@ body {
   color: var(--text);
   font-size: 16px;
   line-height: 1.6;
-  margin-bottom: 28px;
+  margin-bottom: 21px;
 }
 
-/* Two equal columns, so both buttons come out the same size */
+/* Holds the start button; switches to a full-width grid on phones */
 .hero-actions {
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: inline-flex;
+  align-items: center;
   gap: 14px;
 }
 
@@ -476,8 +475,8 @@ body {
 
 /* The one action the site is for, so it's bigger and glows */
 .btn-hero {
-  padding: 14px 30px;
-  font-size: 16px;
+  padding: 18px 38px;
+  font-size: 20px;
   letter-spacing: 0.02em;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset,
     0 6px 24px rgba(26, 159, 255, 0.45);
@@ -491,27 +490,72 @@ body {
   transform: translateY(-1px);
 }
 
-/* Secondary, but still readable over the art */
-.btn-hero-alt {
-  padding: 14px 30px;
-  font-size: 16px;
-  letter-spacing: 0.02em;
-  background: rgba(0, 0, 0, 0.35);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+/* A quiet text link, so the hero button is the only thing that looks
+   clickable. The chevron flips while the panel is open. */
+.how-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-head);
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: text-decoration-color 150ms ease;
 }
 
-.btn-hero-alt:hover {
-  background: rgba(0, 0, 0, 0.5);
+.how-link::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 150ms ease, margin 150ms ease;
+}
+
+.how-link:hover,
+.how-link[aria-expanded="true"] {
+  text-decoration-color: currentColor;
+}
+
+.how-link:hover::after {
+  transform: translateY(2px) rotate(45deg);
+}
+
+.how-link[aria-expanded="true"]::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.how-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-hero,
-  .hero-art {
+  .hero-art,
+  .how-link::after {
     transition: none;
   }
 
   .btn-hero:hover {
     transform: none;
+  }
+
+  .how-link:not([aria-expanded="true"]):hover::after {
+    transform: rotate(45deg);
   }
 }
 
@@ -574,7 +618,7 @@ body {
 
 .step {
   flex: 1 1 200px;
-  padding: 20px;
+  padding: 10px;
   background: var(--bg-raised);
   border: 1px solid var(--line);
   color: var(--text);
