@@ -40,6 +40,8 @@
               <button type="button" class="btn btn-sm btn-muted" id="dev-add-player">Add a test player</button>
               <button type="button" class="btn btn-sm btn-muted" id="dev-toggle">Toggle all surveys done</button>
               <button type="button" class="btn btn-sm btn-muted" id="dev-close">Close as host</button>
+              <button type="button" class="btn btn-sm btn-muted" id="dev-bots">Bots: on</button>
+              <button type="button" class="btn btn-sm btn-muted" id="dev-reset">Reset vote</button>
               <!-- Each opens a new tab that plays as someone else: a brand-new
                    player arriving from the invite link, or a member already in -->
               <button type="button" class="btn btn-sm btn-muted" id="dev-join-as">Join via link as a new player</button>
@@ -80,7 +82,7 @@
                group-wide settings and the start button (.host-only); everyone
                else gets a ready button (.guest-only) -->
           <div class="room" id="room" hidden>
-            <div class="room-main">
+            <div class="room-main lobby-main">
               <div class="room-head">
                 <div class="room-title-row">
                   <h1 class="hero-title lobby-title" id="room-title">Lobby</h1>
@@ -155,6 +157,70 @@
 
                 </section>
               </div>
+            </div>
+
+            <!-- The group vote. Same room, so starting it never reloads the page:
+                 the lobby above fades out, this fades in, and the seats slide
+                 into the vote's row. Drawn by js/vote-view.js -->
+            <div class="room-main vote-main" id="vote-main">
+              <!-- Where "Lobby" was: "Vote" while voting, "Results" at the end -->
+              <!-- The title, with the vote's progress and timer centred on the
+                   same line -->
+              <div class="room-head vote-title-row">
+                <h1 class="hero-title lobby-title" id="vote-title">Vote</h1>
+                <div class="vote-head">
+                  <div class="survey-bar">
+                    <span class="survey-progress" id="vote-progress"></span>
+                    <span class="bracket-round" id="match-round"></span>
+                    <span class="vote-timer" id="vote-timer" hidden aria-live="off"></span>
+                  </div>
+                  <div class="vote-timebar" id="vote-timebar" hidden>
+                    <span class="vote-timebar-fill" id="vote-timebar-fill"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Before the bracket: everyone picks the genres they're in the
+                   mood for, as many as they like. The answers go to the backend
+                   to curate the games (js/vote-view.js) -->
+              <section class="survey-step genre-step" id="step-genres" hidden>
+                <div class="genre-head">
+                  <h2 class="genre-question">Preferred Genres</h2>
+                  <p class="genre-sub">Pick as many as you like.</p>
+                </div>
+                <div class="genre-grid" id="genre-grid" role="group" aria-label="Preferred genres"></div>
+                <div class="genre-actions">
+                  <button type="button" class="btn btn-primary room-go" id="genre-submit">Lock In</button>
+                </div>
+              </section>
+
+              <!-- One matchup: vote, then the reveal -->
+              <section class="survey-step vote-step" id="step-match" hidden>
+                <!-- Measured box the cards size themselves to (see .matchup-area) -->
+                <div class="matchup-area">
+                  <div class="matchup" id="matchup"></div>
+                </div>
+              </section>
+
+              <!-- The winner big on the left, everyone else ranked on the right
+                   by how far they got -->
+              <section class="podium" id="step-done" hidden>
+                <!-- Sized from the space it's given (see .podium-inner), so the
+                     winner and the list come out exactly the same height -->
+                <div class="podium-inner">
+                  <div class="podium-winner" id="champion"></div>
+                  <ol class="podium-list" id="vote-history" aria-label="Final standings"></ol>
+                </div>
+              </section>
+
+              <!-- Nothing fit everyone's budget and the host's settings -->
+              <section class="survey-done" id="step-empty" hidden>
+                <h1 class="hero-title lobby-title">No games fit</h1>
+                <p class="survey-summary" id="empty-note"></p>
+                <div class="survey-actions">
+                  <button type="button" class="btn btn-primary" id="reset-vote" hidden>Back to the lobby</button>
+                </div>
+              </section>
             </div>
 
             <div class="room-bottom">

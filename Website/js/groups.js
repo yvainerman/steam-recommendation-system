@@ -11,25 +11,30 @@ import {
   getVote,
   setVoteReady,
   startVote,
+  resetVote,
+  devBotsOn,
+  devSetBots,
   DEFAULT_FILTERS,
   devToggleAllSurveysDone,
   devAddMockPlayer,
   devNextGuest,
-  devPlayingAs,
   inviteUrl,
   joinBlockedReason,
   SESSION_CAPACITY,
 } from "./api.js";
-import { getDisplayName } from "./auth.js";
 import { requireLogin } from "./guard.js";
 import { renderHeaderAccount } from "./header.js";
+import { buildSeat, buildOpenSeat, captureSeats } from "./seats.js";
 import { renderSidebar } from "./sidebar.js";
 import { createTagPicker } from "./tag-picker.js";
+import { createVoteView } from "./vote-view.js";
 
 // A session's lobby: one screen for everyone that fills the main area. Each
 // player sets their own price range and sees who's in. Guests (they arrive from
 // the invite link) ready up here; the host also gets the invite link, the
 // group-wide settings, and the button that starts the vote.
+// The vote then runs on this same page (js/vote-view.js), so starting it never
+// reloads anything: the lobby fades, the vote fades in, the seats slide over.
 // Nothing below runs while signed out, so nobody is joined to a session before
 // they've signed in
 const signedIn = requireLogin();
@@ -55,6 +60,8 @@ let vote = null;
 let readyIds = new Set();
 let sendingReady = false;
 let starting = false;
+// True while the vote has the room; the lobby stops drawing and polling
+let voting = false;
 // Set once we're on our way out, so polling can't fire a second navigation
 let leaving = false;
 
@@ -112,81 +119,8 @@ function showUnavailable(reason) {
   unavailableEl.hidden = false;
 }
 
-// One filled seat: face, then name with a ready light. The host gets a gold
-// crown tag and ring, you get a blue outline and "You"
-function buildMember(member, hostSteamId) {
-  const isHostSeat = member.steamId === hostSteamId;
-  const isMe = member.steamId === mySteamId;
-
-  const li = document.createElement("li");
-  li.className = "seat";
-  li.classList.toggle("is-host", isHostSeat);
-  li.classList.toggle("is-me", isMe);
-  li.classList.toggle("is-done", Boolean(member.surveyDone));
-
-  const tags = document.createElement("span");
-  tags.className = "seat-tags";
-  if (isHostSeat) tags.append(badge("Host", "is-host", CROWN_SVG));
-  if (isMe) tags.append(badge("You", "is-you"));
-
-  const avatar = document.createElement("img");
-  avatar.className = "seat-avatar";
-  avatar.src = member.avatarUrl || "assets/avatar-placeholder.svg";
-  avatar.alt = "";
-  avatar.addEventListener("error", () => {
-    avatar.src = "assets/avatar-placeholder.svg";
-  });
-
-  // Name with a dot beside it: pulsing grey until they've set a budget and
-  // readied up for the vote, then solid green
-  const isReady = readyIds.has(member.steamId);
-  const nameRow = document.createElement("span");
-  nameRow.className = "seat-name-row";
-  const dot = document.createElement("span");
-  dot.className = `ready-dot ${isReady ? "is-ready" : ""}`.trim();
-  dot.setAttribute("role", "img");
-  dot.setAttribute("aria-label", isReady ? "Ready" : "Not ready yet");
-  dot.title = isReady ? "Ready" : "Not ready yet";
-
-  const name = document.createElement("span");
-  name.className = "seat-name";
-  // Show the name typed at sign-in for yourself, so the lobby matches the header.
-  name.textContent = isMe && !devPlayingAs()
-    ? getDisplayName() || member.displayName
-    : member.displayName || member.steamId;
-  name.title = name.textContent;
-  nameRow.append(dot, name);
-
-  li.append(tags, avatar, nameRow);
-  return li;
-}
-
-const CROWN_SVG =
-  '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5l3 3 3-5 3 5 3-3-1.2 7H3.2L2 5Zm1.3 8.5h9.4v1.2H3.3v-1.2Z" fill="currentColor"/></svg>';
-
-function badge(label, kind, iconSvg = "") {
-  const el = document.createElement("span");
-  el.className = `member-badge ${kind}`;
-  // The icon is our own fixed markup; the label goes in as text
-  el.innerHTML = iconSvg;
-  el.append(label);
-  return el;
-}
-
-// The seats nobody has taken yet: just a plus, so the host can see there's room
-function buildOpenSlot() {
-  const li = document.createElement("li");
-  li.className = "seat is-open";
-  li.setAttribute("aria-label", "Open seat");
-  const icon = document.createElement("span");
-  icon.className = "seat-plus";
-  icon.setAttribute("aria-hidden", "true");
-  icon.textContent = "+";
-  li.append(icon);
-  return li;
-}
-
 function render() {
+  if (voting) return;
   // The host closing the lobby is what ends it for everyone, so whoever is
   // still sitting here gets taken to the results
   if (current.status === "complete" && !leaving) {
@@ -195,9 +129,9 @@ function render() {
     window.location.href = resultsUrl(current.id);
     return;
   }
-  // The vote has started: everyone ready goes straight into it
-  if (vote && vote.phase !== "lobby" && vote.phase !== "empty" && !leaving) {
-    goToVote();
+  // The vote has started (or is already on when the page opens): over to it
+  if (vote && vote.phase !== "lobby" && !leaving) {
+    enterVote();
     return;
   }
 
@@ -229,8 +163,16 @@ function renderSeats(members) {
   // One column per seat, so the whole room always fits on one row
   roomSeatsEl.style.setProperty("--seats", String(capacity));
   roomSeatsEl.replaceChildren(
-    ...members.map((m) => buildMember(m, current.hostSteamId)),
-    ...Array.from({ length: Math.max(0, capacity - members.length) }, buildOpenSlot)
+    ...members.map((m) =>
+      buildSeat(m, {
+        isHost: m.steamId === current.hostSteamId,
+        isMe: m.steamId === mySteamId,
+        // Green once they've set a price range and readied up
+        lit: readyIds.has(m.steamId),
+        labels: { on: "Ready", off: "Not ready yet" },
+      })
+    ),
+    ...Array.from({ length: Math.max(0, capacity - members.length) }, buildOpenSeat)
   );
 }
 
@@ -299,7 +241,7 @@ async function startGroupVote() {
       vote = await setVoteReady(playSessionId, { ready: true, budget: chosenBudget() });
     }
     vote = await startVote(playSessionId);
-    goToVote();
+    enterVote();
     return;
   } catch (err) {
     console.error("Could not start the vote:", err);
@@ -309,10 +251,53 @@ async function startGroupVote() {
   render();
 }
 
-function goToVote() {
-  leaving = true;
+/* ---------- the vote, in the same room ---------- */
+
+const voteView = createVoteView({ seatsEl: roomSeatsEl, onLeave: leaveVote });
+
+// Hands the room to the vote. If the lobby is on screen it goes smoothly: the
+// settings, empty seats and anyone not playing fade out, then the vote fades
+// in and the remaining seats slide from where they are into the vote's row.
+// Opening the page mid-vote just shows the vote
+async function enterVote() {
+  if (voting) return;
+  voting = true;
   stopPolling();
-  window.location.href = `survey.html?session=${encodeURIComponent(current.id)}`;
+  const members = Array.isArray(current.members) ? current.members : [];
+
+  let fromSeats = null;
+  const onScreen = !roomEl.hidden;
+  if (onScreen && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const playing = new Set(
+      ((vote && vote.players) || []).filter((p) => p.participant).map((p) => p.steamId)
+    );
+    roomEl.classList.add("is-leaving");
+    for (const seat of roomSeatsEl.querySelectorAll(".seat[data-steam-id]")) {
+      if (playing.size > 0 && !playing.has(seat.dataset.steamId)) seat.classList.add("is-leaving");
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 220));
+    fromSeats = captureSeats(roomSeatsEl);
+  }
+
+  loadingEl.hidden = true;
+  emptyEl.hidden = true;
+  roomEl.hidden = false;
+  roomEl.classList.toggle("is-host", current.hostSteamId === mySteamId);
+  document.body.classList.add("is-room");
+  if (USE_MOCK) renderDevLinks(members);
+  roomEl.classList.remove("is-leaving");
+  roomEl.classList.add("is-voting");
+
+  voteView.show({ sessionId: playSessionId, steamId: mySteamId, initialView: vote, fromSeats });
+}
+
+// The vote handed the room back (reset, or "Back to the lobby" when it's done)
+function leaveVote() {
+  voting = false;
+  starting = false;
+  roomEl.classList.remove("is-voting");
+  refresh();
+  startPolling();
 }
 
 function budgetParts(value) {
@@ -585,6 +570,7 @@ async function goToRecommendations() {
 }
 
 document.addEventListener("visibilitychange", () => {
+  if (voting) return;
   if (document.hidden) {
     stopPolling();
   } else if (playSessionId) {
@@ -655,6 +641,24 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!playSessionId) return;
       await closePlaySession(playSessionId);
       await refresh();
+    });
+    // Bots stand in for anyone without a tab open: they ready up and vote
+    const botsBtn = document.getElementById("dev-bots");
+    botsBtn.textContent = `Bots: ${devBotsOn() ? "on" : "off"}`;
+    botsBtn.addEventListener("click", () => {
+      devSetBots(!devBotsOn());
+      botsBtn.textContent = `Bots: ${devBotsOn() ? "on" : "off"}`;
+    });
+    // Throws the vote away and brings everyone back to the lobby
+    document.getElementById("dev-reset").addEventListener("click", async () => {
+      if (!playSessionId) return;
+      await resetVote(playSessionId);
+      if (voting) {
+        voteView.stop();
+        leaveVote();
+      } else {
+        await refresh();
+      }
     });
   }
 

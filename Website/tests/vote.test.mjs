@@ -33,7 +33,7 @@ globalThis.fetch = async (url) => {
 console.log = () => {};
 
 const api = await import("../js/api.js");
-const { VOTE_MS, REVEAL_MS } = await import("../js/mock-vote.js");
+const { VOTE_MS, REVEAL_MS, GENRE_MS, GENRE_OPTIONS } = await import("../js/mock-vote.js");
 
 const HOST = "76561190000000001";
 let now = 0;
@@ -72,6 +72,24 @@ beforeEach(async () => {
   await api.setSessionFilters(sessionId, { maxBuyers: null, includedTags: [], excludedTags: [] });
 });
 
+// From a view on the genres question, lets its timer run out
+async function startPastGenresFrom(view) {
+  advance(view.deadline - now);
+  return api.getVote(sessionId);
+}
+
+// Starts the vote as the host and lets the genres question time out, so the
+// first matchup is open (its timer starting now)
+async function startPastGenres() {
+  as(HOST);
+  let view = await api.startVote(sessionId);
+  assert.equal(view.phase, "genres");
+  advance(GENRE_MS);
+  view = await api.getVote(sessionId);
+  assert.equal(view.phase, "vote");
+  return view;
+}
+
 async function readyEveryone(budget = null) {
   for (const id of [HOST, ...guests]) {
     as(id);
@@ -97,7 +115,9 @@ test("only the host can start, and only with two players ready", async () => {
   await assert.rejects(api.startVote(sessionId), /Only the host/);
 
   as(HOST);
-  const view = await api.startVote(sessionId);
+  let view = await api.startVote(sessionId);
+  assert.equal(view.phase, "genres");
+  view = await startPastGenresFrom(view);
   assert.equal(view.phase, "vote");
   assert.equal(view.deadline, now + VOTE_MS);
   assert.equal(view.match.number, 1);
@@ -115,7 +135,7 @@ test("budgets stay private", async () => {
 
 test("who voted for what stays hidden until the reveal", async () => {
   await readyEveryone();
-  let view = await api.startVote(sessionId);
+  let view = await startPastGenres();
   const { index, a } = view.match;
 
   as(guests[0]);
@@ -128,7 +148,7 @@ test("who voted for what stays hidden until the reveal", async () => {
 
 test("the reveal comes early once everyone has voted", async () => {
   await readyEveryone();
-  let view = await api.startVote(sessionId);
+  let view = await startPastGenres();
   const { index, a, b } = view.match;
 
   for (const [id, pick] of [[HOST, a], [guests[0], a], [guests[1], a], [guests[2], b]]) {
@@ -145,7 +165,7 @@ test("the reveal comes early once everyone has voted", async () => {
 
 test("the timer running out reveals with whoever voted", async () => {
   await readyEveryone();
-  let view = await api.startVote(sessionId);
+  let view = await startPastGenres();
   const { index, b } = view.match;
 
   await api.castVote(sessionId, index, b.appId);
@@ -158,7 +178,7 @@ test("the timer running out reveals with whoever voted", async () => {
 
 test("a tie is settled by a coin flip", async () => {
   await readyEveryone();
-  let view = await api.startVote(sessionId);
+  let view = await startPastGenres();
   advance(VOTE_MS);
   view = await api.getVote(sessionId);
 
@@ -168,7 +188,7 @@ test("a tie is settled by a coin flip", async () => {
 
 test("late and double votes are refused", async () => {
   await readyEveryone();
-  const view = await api.startVote(sessionId);
+  const view = await startPastGenres();
   const { index, a, b } = view.match;
 
   await api.castVote(sessionId, index, a.appId);
@@ -184,8 +204,7 @@ test("players who weren't ready watch instead of voting", async () => {
   await api.setVoteReady(sessionId, { ready: true, budget: null });
   as(guests[0]);
   await api.setVoteReady(sessionId, { ready: true, budget: null });
-  as(HOST);
-  const view = await api.startVote(sessionId);
+  const view = await startPastGenres();
 
   as(guests[1]);
   await assert.rejects(api.castVote(sessionId, view.match.index, view.match.a.appId), /watching/);
@@ -193,7 +212,7 @@ test("players who weren't ready watch instead of voting", async () => {
 
 test("a free-only budget keeps paid games out unless that player owns them", async () => {
   await readyEveryone(0);
-  const view = await api.startVote(sessionId);
+  const view = await startPastGenres();
   const seeds = [view.match.a, view.match.b];
   for (const game of seeds) {
     const everyoneOwns = game.ownedBy.length === 4;
@@ -223,6 +242,9 @@ test("a full game with bots runs to a champion and marks everyone done", async (
 
   // The host votes left every time; the bots do their own thing
   for (let guard = 0; guard < 50 && view.phase !== "done"; guard += 1) {
+    if (view.phase === "genres" && !view.genres.myPicks) {
+      view = await api.pickVoteGenres(sessionId, ["Co-op"]);
+    }
     if (view.phase === "vote" && !view.match.myVote) {
       view = await api.castVote(sessionId, view.match.index, view.match.a.appId);
     }
@@ -260,10 +282,12 @@ test("opening the invite link twice doesn't add someone twice", async () => {
 });
 
 test("an invite link stops working once the session is full or finished", async () => {
-  // Two more test players brings it to the cap of six
-  assert.ok(await api.devAddMockPlayer(sessionId));
-  assert.ok(await api.devAddMockPlayer(sessionId));
+  // More test players until it's at the cap
   let session = await api.getPlaySession(sessionId);
+  while (session.members.length < api.SESSION_CAPACITY) {
+    assert.ok(await api.devAddMockPlayer(sessionId));
+    session = await api.getPlaySession(sessionId);
+  }
   assert.equal(session.members.length, api.SESSION_CAPACITY);
   assert.match(api.joinBlockedReason(session, "someone-new"), /full/);
   assert.equal(await api.devAddMockPlayer(sessionId), null);
@@ -273,4 +297,84 @@ test("an invite link stops working once the session is full or finished", async 
   await api.closePlaySession(sessionId);
   session = await api.getPlaySession(sessionId);
   assert.match(api.joinBlockedReason(session, "someone-new"), /finished/);
+});
+
+/* ---------- the genres question ---------- */
+
+test("the vote opens with the genres question", async () => {
+  await readyEveryone();
+  const view = await api.startVote(sessionId);
+  assert.equal(view.phase, "genres");
+  assert.equal(view.deadline, now + GENRE_MS);
+  assert.equal(view.match, null);
+  assert.deepEqual(view.genres.options, GENRE_OPTIONS);
+  assert.equal(view.genres.options.length, 8);
+  assert.equal(view.genres.myPicks, null);
+  assert.equal(view.genres.sentCount, 0);
+  assert.equal(view.genres.playerCount, 4);
+});
+
+test("genre picks stay private, and a player lights up once they've sent theirs", async () => {
+  await readyEveryone();
+  await api.startVote(sessionId);
+
+  as(guests[0]);
+  let view = await api.pickVoteGenres(sessionId, ["Co-op", "Horror", "Co-op", "Not a genre"]);
+  assert.deepEqual(view.genres.myPicks, ["Co-op", "Horror"], "repeats and unknowns are dropped");
+
+  as(HOST);
+  view = await api.getVote(sessionId);
+  assert.equal(view.genres.myPicks, null, "the host hasn't sent theirs and can't see anyone else's");
+  assert.equal(view.genres.sentCount, 1);
+  assert.equal(view.players.find((p) => p.steamId === guests[0]).voted, true);
+  assert.equal(view.players.find((p) => p.steamId === HOST).voted, false);
+});
+
+test("picking no genres at all is allowed", async () => {
+  await readyEveryone();
+  await api.startVote(sessionId);
+  const view = await api.pickVoteGenres(sessionId, []);
+  assert.deepEqual(view.genres.myPicks, []);
+});
+
+test("the first matchup starts as soon as everyone has sent their genres", async () => {
+  await readyEveryone();
+  await api.startVote(sessionId);
+  let view = null;
+  for (const id of [HOST, ...guests]) {
+    as(id);
+    view = await api.pickVoteGenres(sessionId, ["Party"]);
+  }
+  assert.equal(view.phase, "vote");
+  assert.equal(view.deadline, now + VOTE_MS);
+  assert.equal(view.match.number, 1);
+});
+
+test("the first matchup starts when the genre timer runs out, answered or not", async () => {
+  await readyEveryone();
+  await api.startVote(sessionId);
+  await api.pickVoteGenres(sessionId, ["Strategy"]);
+  advance(GENRE_MS);
+  const view = await api.getVote(sessionId);
+  assert.equal(view.phase, "vote");
+  assert.equal(view.genres, null);
+});
+
+test("genres can't be sent twice, late, or by someone watching", async () => {
+  as(HOST);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  as(guests[0]);
+  await api.setVoteReady(sessionId, { ready: true, budget: null });
+  as(HOST);
+  await api.startVote(sessionId);
+
+  await api.pickVoteGenres(sessionId, ["Sandbox"]);
+  await assert.rejects(api.pickVoteGenres(sessionId, ["Horror"]), /already/);
+
+  as(guests[1]);
+  await assert.rejects(api.pickVoteGenres(sessionId, ["Horror"]), /watching/);
+
+  as(guests[0]);
+  advance(GENRE_MS + 1000);
+  await assert.rejects(api.pickVoteGenres(sessionId, ["Horror"]), /over|Time/);
 });

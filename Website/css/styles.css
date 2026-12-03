@@ -773,11 +773,9 @@ body {
   font-size: 14px;
 }
 
-/* ---------- survey: budget step and bracket ---------- */
-
-.survey-page {
-  padding: 24px;
-}
+/* ---------- the group vote ----------
+   Sits in the same room as the lobby (see "group session lobby" below): the
+   matchup in the middle, the players along the bottom */
 
 .survey-bar {
   display: flex;
@@ -798,13 +796,6 @@ body {
 .survey-step {
   max-width: 720px;
   margin: 0 auto;
-}
-
-.survey-lede {
-  margin: 8px 0 20px;
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.5;
 }
 
 /* ---------- range sliders (lobby settings, survey budget) ---------- */
@@ -832,17 +823,6 @@ body {
 .range-value {
   color: var(--text-head);
   font-size: 13px;
-}
-
-.budget-slider {
-  max-width: 420px;
-  margin-bottom: 20px;
-}
-
-.budget-value {
-  display: block;
-  color: var(--text-head);
-  font-size: 22px;
 }
 
 .bracket-round {
@@ -989,51 +969,6 @@ button.vs-card:focus-visible {
   background: var(--green);
 }
 
-.vote-subtitle {
-  margin-top: 8px;
-  color: var(--text-head);
-  font-size: 15px;
-}
-
-.vote-ready-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.vote-players {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 20px;
-  list-style: none;
-}
-
-.vote-player {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  background: var(--bg-panel);
-  box-shadow: var(--shadow);
-}
-
-.vote-player-name {
-  flex: 1;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.vote-player-status {
-  color: var(--text-dim);
-  font-size: 12px;
-}
-
-.vote-player.is-ready .vote-player-status {
-  color: var(--green);
-}
-
 .vote-avatar {
   width: 32px;
   height: 32px;
@@ -1045,99 +980,6 @@ button.vs-card:focus-visible {
 .vote-avatar-sm {
   width: 22px;
   height: 22px;
-}
-
-/* During a vote: everyone's face, lit up once they've locked in */
-.vote-players-row {
-  flex-direction: row;
-  justify-content: center;
-  gap: 10px;
-}
-
-.vote-player-chip {
-  position: relative;
-  opacity: 0.4;
-  transition: opacity 150ms ease, transform 150ms ease;
-}
-
-.vote-player-chip.is-voted {
-  opacity: 1;
-  transform: translateY(-2px);
-}
-
-.vote-player-chip.is-voted::after {
-  content: "✓";
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--green);
-  color: #10141a;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-}
-
-.vote-banner {
-  min-height: 1.5em;
-  margin-top: 18px;
-  color: var(--text-dim);
-  font-size: 14px;
-  text-align: center;
-}
-
-.vote-banner.is-result {
-  color: var(--text-head);
-  font-size: 16px;
-}
-
-.vote-history {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 20px;
-  list-style: none;
-  text-align: left;
-}
-
-.vote-history-row {
-  display: grid;
-  grid-template-columns: 96px 1fr 56px 1fr;
-  align-items: center;
-  gap: 10px;
-  color: var(--text-dim);
-  font-size: 13px;
-}
-
-.vote-history-round {
-  color: var(--text-dim);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.vote-history-game.is-left {
-  text-align: right;
-}
-
-.vote-history-score {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.vote-history-score small {
-  color: var(--text-dim);
-  font-size: 10px;
-}
-
-.vote-history-row .is-winner {
-  color: var(--text-head);
 }
 
 .dev-note {
@@ -1231,6 +1073,524 @@ button.vs-card:focus-visible {
   line-height: 1.5;
 }
 
+/* ----- the vote's layout -----
+   One grid for the whole room while voting, so the matchup and the players
+   can never overlap: the matchup gets whatever height is left (1fr) and the
+   players sit underneath at a size set by the window's height (auto) */
+.room.is-voting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  /* The lobby's flex layout spaces its rows apart; the grid has to stretch */
+  justify-content: stretch;
+  align-content: stretch;
+  gap: 16px;
+}
+
+/* Inside the top row: the title, the timer, then the current step filling
+   the rest.
+   (.room.is-voting in front so it beats the room's general flex rule) */
+.room.is-voting .vote-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Arriving from the lobby: the seats slide in from where they were (see
+   seats.js) while the matchup rises in above them */
+.vote-main {
+  animation: vote-arrive 420ms 120ms cubic-bezier(0.22, 0.8, 0.26, 1) both;
+}
+
+@keyframes vote-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.vote-head {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* Round label, the cards, then the result line */
+.vote-step {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  justify-self: center;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 0;
+}
+
+/* The finished and "no games fit" screens can scroll inside their own row
+   if they run long; the players stay put underneath */
+.vote-main .survey-done {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A measured box for the cards: they read its height (cqh) and size
+   themselves to fit, so they shrink with the window instead of scrolling.
+   Anything that still doesn't fit is cut off, never scrolled */
+.matchup-area {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* At the reveal the cards must keep the size they were given, or the bottom
+   gets cut off at the edge of this box. So the result sits over the top of
+   the art instead of under it. The winner still grows a little: the box has
+   padding all round (below) so the bigger card has room and isn't clipped */
+.vote-step .vs-card {
+  position: relative;
+}
+
+.vote-step .vs-card.is-picked {
+  transform: scale(1.04);
+}
+
+.vote-step .vs-card-result {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: 10px 12px 18px;
+  border-top: 0;
+  background: linear-gradient(180deg, rgba(16, 20, 26, 0.92), rgba(16, 20, 26, 0.6) 65%, transparent);
+}
+
+/* Room all round for the winner's 4% grow and a hovered card's 2px lift.
+   The card sizing below reads the box's height inside this padding */
+.matchup-area {
+  padding: 12px 24px;
+}
+
+/* The cards are all art (see "art-first cards" below), so each is exactly
+   215/460 as tall as it is wide. Two side by side plus the VS column (~60px)
+   fit the box's height when the row is at most height / 0.2335 + 60px wide */
+.matchup {
+  width: min(100%, 1180px, calc(428cqh + 60px));
+  min-width: 280px;
+}
+
+/* ----- art-first cards (the vote and the results winner) -----
+   The game's art fills the whole card and the name, tags and price sit over
+   the bottom of it on a dark fade, like a store capsule. So shrinking a card
+   shrinks the art and text together, instead of leaving a sliver of art over
+   a block of text */
+.vote-step .vs-card,
+.podium-winner .vs-card {
+  position: relative;
+  aspect-ratio: 460 / 215;
+  container-type: inline-size;
+}
+
+.vote-step .vs-card-img,
+.podium-winner .vs-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.vote-step .vs-card-body,
+.podium-winner .vs-card-body {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  gap: 6px;
+  padding: 36px 14px 12px;
+  background: linear-gradient(180deg, transparent, rgba(16, 20, 26, 0.82) 38%, rgba(16, 20, 26, 0.95));
+}
+
+.vote-step .vs-card-title,
+.podium-winner .vs-card-title {
+  font-size: clamp(15px, 4.5cqi, 22px);
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.vote-step .vs-card-meta,
+.podium-winner .vs-card-meta {
+  margin-top: 0;
+  color: var(--text);
+}
+
+.vote-step .chip,
+.podium-winner .chip {
+  background: rgba(16, 20, 26, 0.7);
+}
+
+/* Small cards: the tags go, so the text never covers most of the art */
+@container (max-width: 380px) {
+  .vs-card-tags {
+    display: none !important;
+  }
+}
+
+/* Tags stay on one line, so a narrow card doesn't grow taller than planned */
+.vote-step .vs-card-tags {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.vote-step .vs-card-tags .chip {
+  flex: none;
+}
+
+/* The players during the vote: sized by the window's height rather than
+   by leftover space, so their row has a fixed, known height */
+.room.is-voting .room-bottom {
+  flex: none;
+}
+
+.room.is-voting .room-players {
+  container-type: normal;
+}
+
+.room.is-voting .room-players .seat-avatar {
+  width: min(108px, 100%, 12vh);
+}
+
+.vote-timebar {
+  margin-bottom: 14px;
+}
+
+/* Only the players in the vote get a seat, each the same width as a lobby
+   seat, centred: so coming from the lobby they slide over to close the gaps
+   the empty seats left */
+.room.is-voting .seat-row {
+  display: flex;
+  justify-content: center;
+}
+
+.room.is-voting .seat {
+  flex: none;
+  width: calc((100% - (var(--seats, 8) - 1) * 8px) / var(--seats, 8));
+  min-width: 118px;
+}
+
+.survey-done .lobby-title {
+  font-size: 32px;
+}
+
+/* ----- the genres question, before the bracket -----
+   A heading, then eight big tiles (two rows of four) filling the space, then
+   the Lock In button. Tiles toggle; any number can be on */
+
+.genre-step {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  justify-self: center;
+  width: 100%;
+  max-width: 1040px;
+  min-height: 0;
+  padding: 4px 0 8px;
+}
+
+.genre-head {
+  text-align: center;
+}
+
+.genre-question {
+  color: var(--text-head);
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.genre-sub {
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.genre-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-height: 0;
+}
+
+/* Each genre has its own hue (--hue, set in vote-view.js), dim until picked */
+.genre-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  max-height: 150px;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--hue) 70% 45% / 0.35), transparent 60%),
+    linear-gradient(135deg, hsl(var(--hue) 35% 22%), hsl(var(--hue) 30% 14%));
+  box-shadow: 0 0 0 1px hsl(var(--hue) 40% 50% / 0.25) inset, var(--shadow);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+}
+
+.genre-tile:not(:disabled):hover,
+.genre-tile:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+
+.genre-tile:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.genre-tile:disabled {
+  cursor: default;
+}
+
+.genre-name {
+  color: var(--text-head);
+  font-size: clamp(15px, 1.6vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Picked: brighter, with a green outline and a tick in the corner */
+.genre-tile.is-on {
+  background:
+    radial-gradient(120% 120% at 0% 0%, hsl(var(--hue) 80% 55% / 0.55), transparent 65%),
+    linear-gradient(135deg, hsl(var(--hue) 45% 32%), hsl(var(--hue) 40% 20%));
+  box-shadow: 0 0 0 3px var(--green), 0 0 20px rgba(164, 208, 7, 0.35);
+}
+
+.genre-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #10141a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.genre-tile.is-on .genre-check {
+  display: block;
+}
+
+/* Sent: the picks stay lit, the rest fade back */
+.genre-tile:disabled:not(.is-on) {
+  filter: saturate(0.5) brightness(0.8);
+}
+
+.genre-actions {
+  display: flex;
+  justify-content: center;
+}
+
+#genre-submit {
+  min-width: 240px;
+}
+
+#genre-submit.is-sent,
+#genre-submit.is-sent:disabled {
+  opacity: 1;
+  background: var(--green);
+  color: #10141a;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre-tile {
+    transition: none;
+  }
+}
+
+/* ----- results: the winner big on the left, the rest ranked on the right */
+
+/* A measured box (like the matchup's) for the whole results row */
+.podium {
+  justify-self: center;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* The winner is all art (215/460 tall), as wide as fits both the box's
+   height and ~60% of its width. The list beside it is given exactly the
+   winner's height, so the two start and end on the same lines */
+.podium-inner {
+  --podium-w: min(60cqw - 24px, (100cqh - 24px) / 0.4674);
+  display: grid;
+  grid-template-columns: var(--podium-w) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 12px;
+}
+
+.podium-winner {
+  width: var(--podium-w);
+}
+
+.podium-winner .vs-card.is-winner {
+  position: relative;
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px var(--green), 0 0 32px rgba(164, 208, 7, 0.3), var(--shadow);
+}
+
+.podium-winner .vs-card-tags {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.podium-winner .vs-card-tags .chip {
+  flex: none;
+}
+
+.podium-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--green);
+  color: #10141a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.podium-winner .podium-note {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* The runners-up fill the winner's height, rows sharing it evenly */
+.podium-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: calc(var(--podium-w) * 0.4674);
+  min-height: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+/* Name and details share one line so a row can get slim on small screens */
+.podium-row {
+  display: grid;
+  grid-template-columns: 34px auto minmax(0, 1fr);
+  grid-template-rows: 100%;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 0;
+  min-height: 22px;
+  padding: 0 14px 0 8px;
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.podium-rank {
+  color: var(--text-dim);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Second and third stand out a little from the rest */
+.podium-row:nth-child(1) .podium-rank {
+  color: var(--text-head);
+  font-size: 18px;
+}
+
+.podium-row:nth-child(2) .podium-rank {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.podium-art {
+  display: block;
+  height: calc(100% - 8px);
+  max-height: 44px;
+  min-height: 0;
+  aspect-ratio: 460 / 215;
+  border-radius: 2px;
+  background: var(--bg-deep);
+  object-fit: cover;
+}
+
+.podium-text {
+  display: flex;
+  align-items: baseline;
+  line-height: 1.2;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.podium-name {
+  overflow: hidden;
+  color: var(--text-head);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Short windows: the results get a smaller title, smaller faces and no
+   heading over the list, so every runner-up still fits on its own line */
+@media (max-height: 720px) {
+  .room.is-voting .vote-main.is-done .lobby-title {
+    font-size: 30px;
+  }
+
+  .room.is-voting:has(.vote-main.is-done) .room-players .seat-avatar {
+    width: min(108px, 100%, 9vh);
+  }
+
+  .podium-row {
+    min-height: 22px;
+  }
+}
+
+.podium-detail {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+
 @media (max-width: 600px) {
   .matchup {
     grid-template-columns: 1fr;
@@ -1245,6 +1605,10 @@ button.vs-card:focus-visible {
 
   .vs-card {
     transition: none;
+  }
+
+  .vote-main {
+    animation: none;
   }
 }
 
@@ -1425,30 +1789,12 @@ button.vs-card:focus-visible {
   background: var(--bg-deep);
   box-shadow: 0 0 0 2px rgba(103, 112, 123, 0.5);
   object-fit: cover;
+  transition: box-shadow 250ms ease;
 }
 
-.seat-name-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  max-width: 100%;
-}
-
-/* Grey and pulsing until they've set a budget and readied up, then green */
-.ready-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  animation: thinking 1.4s ease-in-out infinite;
-}
-
-.ready-dot.is-ready {
-  background: var(--green);
-  box-shadow: 0 0 8px rgba(164, 208, 7, 0.7);
-  animation: none;
+/* Ready in the lobby, voted in the vote: the face lights up green */
+.seat.is-lit .seat-avatar {
+  box-shadow: 0 0 0 3px var(--green), 0 0 18px rgba(164, 208, 7, 0.55);
 }
 
 .seat-name {
@@ -1565,6 +1911,59 @@ body.is-room .lobby-page {
   margin-bottom: 0;
 }
 
+/* The vote's title sits exactly where the lobby's did; at the results the
+   way back to the lobby sits on the right of it */
+.vote-title-row {
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.room.is-voting .vote-title-row {
+  grid-row: 1;
+}
+
+.room.is-voting .vote-main > section {
+  grid-row: 2;
+}
+
+/* The vote's progress, round and timer sit on the title's line, centred on
+   the main area itself (not on the space left after "VOTE"), and kept narrow
+   enough never to run into the title */
+.vote-title-row {
+  position: relative;
+  min-height: 48px;
+}
+
+.vote-title-row .vote-head {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(760px, 100% - 360px);
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+.vote-title-row .survey-bar {
+  max-width: none;
+  margin: 0 0 6px;
+}
+
+.vote-title-row .bracket-round {
+  flex: 1;
+  margin: 0;
+}
+
+.vote-title-row .vote-timebar {
+  max-width: none;
+  margin: 0;
+}
+
+
+
+.vote-main.is-done .vote-head {
+  display: none;
+}
+
 .room-title-row {
   display: flex;
   flex-wrap: wrap;
@@ -1619,6 +2018,34 @@ body.is-room .lobby-page {
 
 .settings-row .field-row > * {
   white-space: nowrap;
+}
+
+/* Leaving for the vote: everything but the players' seats fades first */
+.room-main,
+.room-start,
+.seat {
+  transition: opacity 200ms ease;
+}
+
+.room.is-leaving .room-main,
+.room.is-leaving .room-start,
+.room.is-leaving .seat.is-open,
+.seat.is-leaving {
+  opacity: 0;
+}
+
+/* The lobby and the vote share the room: one shows at a time, the seats
+   stay put underneath (see enterVote in groups.js) */
+.room:not(.is-voting) .vote-main,
+.room.is-voting .lobby-main,
+.room.is-voting .room-start {
+  display: none;
+}
+
+/* No start row above the seats during the vote, so the faces get its room */
+.room.is-voting .room-players,
+.room.is-voting.is-host .room-players {
+  --start-row: 0px;
 }
 
 /* Everyone sees only what's theirs to use */
@@ -2030,12 +2457,6 @@ body.is-room .lobby-page {
   .lobby-pad {
     padding-right: 16px;
     padding-left: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ready-dot {
-    animation: none;
   }
 }
 

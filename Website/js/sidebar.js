@@ -1,4 +1,4 @@
-import { getLibrary } from "./api.js";
+import { getCachedLibrary, getLibrary } from "./api.js";
 import { artFor } from "./art.js";
 
 // The left rail, modelled on the Steam client's: a heading at the top, a
@@ -81,15 +81,26 @@ export async function renderSidebar() {
     if (games) renderList();
   });
 
+  // Draw straight away from the saved copy, so moving between pages never
+  // blanks the list, then swap in the fresh one if anything changed
+  const cached = getCachedLibrary();
+  if (cached && Array.isArray(cached.games)) {
+    games = cached.games;
+    renderList();
+  }
+
   try {
-    games = (await getLibrary()).games || [];
+    const fresh = (await getLibrary()).games || [];
+    if (!games || JSON.stringify(fresh) !== JSON.stringify(games)) {
+      games = fresh;
+      renderList();
+    }
   } catch (err) {
     console.error("Could not load the games sidebar:", err);
+    // A saved list is still worth showing; only say so if there's nothing
+    if (games) return;
     els.count.textContent = "";
     els.status.hidden = false;
     els.status.textContent = "Could not load your games.";
-    return;
   }
-
-  renderList();
 }

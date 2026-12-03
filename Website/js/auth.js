@@ -25,6 +25,9 @@ export function logout() {
   localStorage.removeItem(NAME);
   // Drop any pending redirect so a later sign-in does not land somewhere stale
   localStorage.removeItem(RETURN);
+  // The sidebar's saved copy of the library belongs to this account only
+  // (see getCachedLibrary in api.js)
+  localStorage.removeItem("womm.library");
 }
 
 // Lets an invite link survive the login detour. the page stashes where it wanted

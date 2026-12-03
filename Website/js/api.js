@@ -70,8 +70,28 @@ export function getUser() {
 // TODO: confirm with backend whether genres come from Steam's store categories or
 // the ML side's own tags. The games page just renders whatever strings are in
 // genres[], so either source works without a frontend change
-export function getLibrary() {
-  return loadJSON(endpoint("library.json", "/me/games"));
+export async function getLibrary() {
+  const library = await loadJSON(endpoint("library.json", "/me/games"));
+  try {
+    localStorage.setItem(LIBRARY_CACHE, JSON.stringify(library));
+  } catch {
+    // Full or refused storage just means no instant copy next time
+  }
+  return library;
+}
+
+// The last library this browser fetched, straight from storage, so the
+// sidebar can draw the user's games on every page without waiting on the
+// network (it still fetches a fresh copy behind it). Cleared on log out, so
+// it never shows one account's games to another. null if there isn't one
+const LIBRARY_CACHE = "womm.library";
+
+export function getCachedLibrary() {
+  try {
+    return JSON.parse(localStorage.getItem(LIBRARY_CACHE));
+  } catch {
+    return null;
+  }
 }
 
 // Asks the backend to pull the library from Steam again (new purchases, a
@@ -82,6 +102,8 @@ export async function refreshLibrary() {
     console.log("refreshLibrary");
     return { ok: true };
   }
+  // The saved copy is about to be out of date
+  localStorage.removeItem(LIBRARY_CACHE);
   return send("POST", "/me/games/refresh");
 }
 
@@ -344,7 +366,7 @@ export async function leavePlaySession(playSessionId) {
 
 // TODO: decide with backend/ML what fills the vote's candidate pool - popular
 // titles, games pulled from the group members' libraries, or a mix. The page
-// just renders whatever comes back, so that choice can change without touching survey.js
+// just renders whatever comes back, so that choice can change without touching vote-view.js
 //
 // Every genre/category the host could choose to leave out
 export async function getTagOptions(playSessionId) {
@@ -375,6 +397,7 @@ export async function getTagOptions(playSessionId) {
 // TODO: a websocket would beat polling once the backend exists
 export const VOTE_POLL_MS = USE_MOCK ? 400 : 1000;
 export const VOTE_MS = mockVote.VOTE_MS;
+export const GENRE_MS = mockVote.GENRE_MS;
 
 export async function getVote(playSessionId) {
   if (!USE_MOCK) return loadJSON(`${API_BASE}/play-sessions/${playSessionId}/vote`);
@@ -404,6 +427,18 @@ export async function startVote(playSessionId) {
     if (result.ok) setMockSessionStatus(playSessionId, "voting");
     return result;
   });
+}
+
+// The question before the matchups: which genres this player is in the mood
+// for, any number of them. The backend will use the group's answers to curate
+// the games; the page just sends them
+export async function pickVoteGenres(playSessionId, genres) {
+  if (!USE_MOCK) {
+    return send("POST", `/play-sessions/${playSessionId}/vote/genres`, { genres });
+  }
+  return withMockVote(playSessionId, (state, me, now) =>
+    mockVote.pickGenres(state, me, genres, now)
+  );
 }
 
 export async function castVote(playSessionId, matchIndex, appId) {
