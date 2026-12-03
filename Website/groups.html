@@ -29,97 +29,148 @@
       <main class="main-content">
         <div class="band lobby-page">
 
-          <p class="lobby-note" id="lobby-loading">Loading session...</p>
+          <!-- Dev only: a tab hanging from the top of the main area that opens
+               the test tools over the page, so it never moves anything -->
+          <details class="dev-tools" id="dev-panel" hidden>
+            <summary class="dev-tools-toggle">
+              Dev tools
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <div class="dev-tools-body">
+              <button type="button" class="btn btn-sm btn-muted" id="dev-add-player">Add a test player</button>
+              <button type="button" class="btn btn-sm btn-muted" id="dev-toggle">Toggle all surveys done</button>
+              <button type="button" class="btn btn-sm btn-muted" id="dev-close">Close as host</button>
+              <!-- Each opens a new tab that plays as someone else: a brand-new
+                   player arriving from the invite link, or a member already in -->
+              <button type="button" class="btn btn-sm btn-muted" id="dev-join-as">Join via link as a new player</button>
+              <span class="dev-links" id="dev-open-as"></span>
+            </div>
+          </details>
+
+          <p class="lobby-note lobby-pad" id="lobby-loading">Loading session...</p>
 
           <!-- No session in the URL: start one and get an invite link -->
           <div id="lobby-empty" hidden>
-            <div class="section-head">
-              <h1 class="section-title">Start a group session</h1>
-            </div>
-            <p class="lobby-note">
-              You'll get an invite link to send to your group. Anyone who opens it signs in
-              with Steam and goes straight to the group vote.
-            </p>
-            <div class="lobby-actions">
-              <button type="button" class="btn btn-primary" id="create-session">Start session</button>
-            </div>
+            <section class="hero lobby-hero">
+              <h1 class="hero-title">START A GROUP SESSION</h1>
+              <p class="hero-sub">
+                You'll get an invite link to send to your group. Anyone who opens it signs in
+                with Steam and goes straight to the group vote.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-hero" id="create-session">Start Session</button>
+              </div>
+            </section>
           </div>
 
           <!-- The "session open + not full?" branch: an invite link that can't be used -->
           <div id="lobby-unavailable" hidden>
-            <div class="section-head">
-              <h1 class="section-title">Session unavailable</h1>
-            </div>
-            <p class="lobby-note" id="unavailable-note"></p>
-            <div class="lobby-actions">
-              <a class="btn btn-primary" href="index.html">Go to main page</a>
-            </div>
-          </div>
-
-          <div id="lobby" hidden>
-            <div class="lobby-head">
-              <div>
-                <h1 class="section-title" id="lobby-title">Group session</h1>
-                <p class="lobby-meta" id="lobby-status"></p>
-                <p class="lobby-id" id="lobby-id"></p>
+            <section class="hero lobby-hero">
+              <h1 class="hero-title">SESSION UNAVAILABLE</h1>
+              <p class="hero-sub" id="unavailable-note"></p>
+              <div class="hero-actions">
+                <a class="btn btn-primary btn-hero" href="index.html">Go to Main Page</a>
               </div>
-              <div class="lobby-copy">
-                <button type="button" class="btn btn-sm" id="copy-link">Copy invite link</button>
-                <span class="copy-msg" id="copy-msg" hidden>Copied!</span>
-              </div>
-            </div>
-
-            <div class="invite-box">
-              <label class="field-label" for="invite-url">Invite link</label>
-              <input type="text" class="field-input invite-url" id="invite-url" readonly />
-              <p class="lobby-note">Send this to your group. They'll sign in with Steam and land on the group vote.</p>
-            </div>
-
-            <ul class="member-list" id="member-list"></ul>
-
-            <!-- Host's group-wide settings. Budgets are per player, asked in the survey -->
-            <section class="lobby-filters" aria-labelledby="filters-title">
-              <div class="section-head">
-                <h2 class="section-title" id="filters-title">Session settings</h2>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="filter-owners">Who has to own it already?</label>
-                <input type="range" id="filter-owners" class="range" min="0" max="4" step="1" value="3" />
-                <div class="range-ends">
-                  <span>Doesn't matter</span>
-                  <span class="range-value" id="filter-owners-value"></span>
-                  <span>Everyone</span>
-                </div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="include-tags-input">Tags to include</label>
-                <div class="tag-picker is-include" id="include-tags"></div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="exclude-tags-input">Tags to exclude</label>
-                <div class="tag-picker is-exclude" id="exclude-tags"></div>
-              </div>
-
-              <p class="lobby-note" id="filter-note"></p>
             </section>
-
-            <div class="lobby-actions">
-              <a class="btn btn-primary" id="take-survey" href="survey.html">Join the group vote</a>
-              <button type="button" class="btn" id="get-recs">Get recommendations</button>
-              <button type="button" class="btn btn-muted" id="leave">Leave session</button>
-            </div>
-
-            <p class="lobby-note" id="gate-note"></p>
           </div>
 
-          <div class="dev-panel" id="dev-panel" hidden>
-            <span class="dev-label">Dev only</span>
-            <button type="button" class="btn btn-sm btn-muted" id="dev-add-player">Add a test player</button>
-            <button type="button" class="btn btn-sm btn-muted" id="dev-toggle">Toggle all surveys done</button>
-            <button type="button" class="btn btn-sm btn-muted" id="dev-close">Close as host</button>
+          <!-- The lobby. One screen for everyone that fills the main area and
+               never scrolls: title on top, price range in the middle, the room
+               along the bottom. The host also gets the invite link, the
+               group-wide settings and the start button (.host-only); everyone
+               else gets a ready button (.guest-only) -->
+          <div class="room" id="room" hidden>
+            <div class="room-main">
+              <div class="room-head">
+                <div class="room-title-row">
+                  <h1 class="hero-title lobby-title" id="room-title">Lobby</h1>
+                  <button type="button" class="btn invite-copy host-only" id="copy-link">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h7a2 2 0 0 1 2 2v7h-2V4H5V2Zm-2 3h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="currentColor"/></svg>
+                    <span id="copy-label">Copy Invite Link</span>
+                  </button>
+                  <span class="visually-hidden" id="copy-msg" role="status" hidden>Copied!</span>
+                </div>
+                <p class="session-code host-only">Session ID <strong id="session-code"></strong></p>
+              </div>
+
+              <div class="room-controls">
+                <div class="room-budget">
+                  <p class="room-label">Your price range <span class="room-label-note">Only you see this.</span></p>
+                  <!-- The host's version reads like the settings below it: a label
+                       row with the value on the right. Guests get the big readout -->
+                  <div class="field-row host-only">
+                    <label class="field-label" for="budget">Max per game</label>
+                    <span class="range-value" id="budget-field-value"></span>
+                  </div>
+                  <output class="budget-value guest-only" for="budget">
+                    <span class="budget-amount" id="budget-amount"></span>
+                    <span class="budget-caption" id="budget-caption"></span>
+                  </output>
+                  <input type="range" id="budget" class="lobby-range budget-range" min="0" max="8" step="1" value="4"
+                    aria-label="Price range per game" />
+                  <div class="budget-stops" id="budget-stops" aria-hidden="true"></div>
+
+                  <button type="button" class="btn btn-primary btn-hero room-ready guest-only" id="ready-btn">Ready Up</button>
+                  <p class="room-note" id="ready-note" aria-live="polite"></p>
+                </div>
+
+                <!-- Host's group-wide settings. Read-only once the vote starts -->
+                <section class="room-settings host-only" aria-labelledby="filters-title">
+                  <div class="room-settings-head">
+                    <p class="room-label" id="filters-title">Session settings <span class="room-label-note" id="filter-note"></span></p>
+                    <span class="lobby-lock" id="filters-lock" hidden>
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h.5Zm1.5 0h4V5a2 2 0 0 0-4 0v2Z" fill="currentColor"/></svg>
+                      <span id="filters-lock-text">Locked</span>
+                    </span>
+                  </div>
+
+                  <!-- All three settings share one row -->
+                  <div class="settings-row">
+                    <div class="field">
+                      <div class="field-row">
+                        <label class="field-label" for="filter-owners">Who has to own it already?</label>
+                        <span class="range-value" id="filter-owners-value"></span>
+                      </div>
+                      <input type="range" id="filter-owners" class="range lobby-range" min="0" max="4" step="1" value="3" />
+                      <div class="range-ends">
+                        <span>Doesn't matter</span>
+                        <span>Everyone</span>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="include-tags-input">
+                        <span class="tag-dot is-include" aria-hidden="true"></span>Tags to include
+                      </label>
+                      <div class="tag-picker is-include" id="include-tags"></div>
+                    </div>
+
+                    <div class="field">
+                      <label class="field-label" for="exclude-tags-input">
+                        <span class="tag-dot is-exclude" aria-hidden="true"></span>Tags to exclude
+                      </label>
+                      <div class="tag-picker is-exclude" id="exclude-tags"></div>
+                    </div>
+                  </div>
+
+                </section>
+              </div>
+            </div>
+
+            <div class="room-bottom">
+              <section class="room-players" aria-label="Players">
+                <!-- Starting readies the host at their price range, then starts
+                     the vote for everyone who's ready -->
+                <div class="room-start host-only">
+                  <button type="button" class="btn btn-primary room-go" id="start-vote">Start the Group Vote</button>
+                  <button type="button" class="btn btn-primary room-go" id="get-recs" hidden>Get Recommendations</button>
+                  <button type="button" class="btn btn-danger room-end" id="leave">End Session</button>
+                  <p class="room-start-note" id="start-note" aria-live="polite"></p>
+                </div>
+
+                <ul class="seat-row" id="room-seats"></ul>
+              </section>
+            </div>
           </div>
 
         </div>

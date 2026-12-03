@@ -132,7 +132,7 @@ export async function getMyGroupPicks() {
 
 // TODO: confirm the real cap with the backend. The lobby only needs the number
 // to tell someone why an invite link won't let them in
-export const SESSION_CAPACITY = 6;
+export const SESSION_CAPACITY = 8;
 
 // The host's group-wide filters.
 // - maxBuyers: how many members may have to buy a game, null for no limit.
@@ -217,6 +217,18 @@ export async function setSessionFilters(playSessionId, filters) {
 
 // Nobody is picked up front: the host starts a session alone, then shares the
 // invite link, and each person who opens it joins as they sign in
+// Five characters, short enough to read out over voice chat. Leaves out 0/O
+// and 1/I/L so nobody mistypes one for the other
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+function newSessionCode() {
+  let code = "";
+  for (let i = 0; i < 5; i += 1) {
+    code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  }
+  return code;
+}
+
 export async function createPlaySession() {
   if (!USE_MOCK) {
     return send("POST", "/play-sessions");
@@ -225,7 +237,7 @@ export async function createPlaySession() {
   const [auth, user] = await Promise.all([getAuthSession(), getUser()]);
 
   const created = {
-    id: `ps_${Math.random().toString(36).slice(2, 8)}`,
+    id: newSessionCode(),
     hostSteamId: auth.steamId,
     groupName: null,
     createdAt: new Date().toISOString(),
@@ -247,10 +259,11 @@ export async function createPlaySession() {
   return created;
 }
 
-// What the host sends out. It opens the survey, and anyone signed out is
-// bounced through login first and brought back here (see guard.js)
+// What the host sends out. It opens the lobby, where invitees set a price range
+// and ready up; anyone signed out is bounced through login first and brought
+// back here (see guard.js)
 export function inviteUrl(playSessionId) {
-  const url = new URL("survey.html", window.location.href);
+  const url = new URL("groups.html", window.location.href);
   url.search = `?session=${encodeURIComponent(playSessionId)}`;
   return url.href;
 }
@@ -733,6 +746,17 @@ async function mockPerson(steamId) {
 
 // Stands in for someone opening the invite link, so a vote can be tested solo.
 // Returns the guest who joined, or null when everyone is in or it's full
+// The next test player who isn't in the session yet, without adding them.
+// The dev panel opens a tab as them, and that tab joins the way a real
+// invitee would
+export async function devNextGuest(playSessionId) {
+  const stored = readMockSession();
+  if (!stored || stored.id !== playSessionId) return null;
+  if (joinBlockedReason(stored, null)) return null;
+  const taken = new Set(stored.members.map((m) => m.steamId));
+  return (await mockGuests()).find((g) => !taken.has(g.steamId)) || null;
+}
+
 export async function devAddMockPlayer(playSessionId) {
   const stored = readMockSession();
   if (!stored || stored.id !== playSessionId) return null;

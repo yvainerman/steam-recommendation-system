@@ -29,6 +29,11 @@
       "steamId": "76561190000000007",
       "displayName": "Morgan",
       "avatarUrl": "assets/avatars/titles-fffe07d1-21019.png"
+    },
+    {
+      "steamId": "76561190000000008",
+      "displayName": "Taylor",
+      "avatarUrl": "assets/avatar-placeholder.svg"
     }
   ]
 }

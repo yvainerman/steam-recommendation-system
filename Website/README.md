@@ -42,11 +42,13 @@ Came from a link?
   (only once the user has finished a group vote), Popular multiplayer games
 - Yes -> Is the session open and not full?
   - No -> Session unavailable -> Main page
-  - Yes -> Add the user to the session -> Group vote (survey.html)
+  - Yes -> Add the user to the session -> Guest lobby (groups.html): set a
+    price range and ready up, then on to the group vote (survey.html) when
+    the host starts it
 
 There is no friends list. The only way into a group is the host's invite link,
-which points at survey.html?session=<id>. A signed-out visitor is sent to sign
-in with Steam first and then brought straight back to the vote.
+which points at groups.html?session=<id>. A signed-out visitor is sent to sign
+in with Steam first and then brought straight back to the lobby.
 
 Header and sidebar
 - Header: logo, "Steam Recommendation" (both link home), and the profile menu

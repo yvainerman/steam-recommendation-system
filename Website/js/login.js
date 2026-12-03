@@ -18,8 +18,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  // Invite links point at the survey, so that's how an invited visitor shows up
-  if (/survey\.html\?.*session=/.test(peekReturnTo())) {
+  // Invite links point at the lobby (older ones at the survey), so that's how
+  // an invited visitor shows up
+  if (/(groups|survey)\.html\?.*session=/.test(peekReturnTo())) {
     document.getElementById("invite-note").hidden = false;
   }
 
