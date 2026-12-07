@@ -1,8 +1,9 @@
-# ignore gitignore
-.gitignore
-
-# ignore data folder
+# ignore data folders & files
 data/
+processed/
+output.csv
 
 # ignore jupyter artifacts
 .DS_Store
+.ipynb_checkpoints
+.ipynb_checkpoints/
