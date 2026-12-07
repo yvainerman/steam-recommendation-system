@@ -7,3 +7,6 @@ output.csv
 .DS_Store
 .ipynb_checkpoints
 .ipynb_checkpoints/
+__pycache__/
+ML System/__pycache__/
+*.pyc
