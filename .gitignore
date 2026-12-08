@@ -6,3 +6,8 @@ data/
 
 # ignore jupyter artifacts
 .DS_Store
+
+node_modules/
+.env
+data/
+server/model/
