@@ -1,0 +1,244 @@
+{
+  "games": [
+    {
+      "appId": 1426210,
+      "name": "It Takes Two",
+      "tags": [
+        "Co-op",
+        "Adventure",
+        "Local Co-op"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 9.99,
+        "original": 39.99,
+        "discountPercent": 75
+      }
+    },
+    {
+      "appId": 1172620,
+      "name": "Sea of Thieves",
+      "tags": [
+        "Co-op",
+        "Adventure",
+        "Open World"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 19.99,
+        "original": 39.99,
+        "discountPercent": 50
+      }
+    },
+    {
+      "appId": 648800,
+      "name": "Raft",
+      "tags": [
+        "Co-op",
+        "Survival",
+        "Crafting"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 7.99,
+        "original": 19.99,
+        "discountPercent": 60
+      }
+    },
+    {
+      "appId": 632360,
+      "name": "Risk of Rain 2",
+      "tags": [
+        "Co-op",
+        "Shooter",
+        "Procedural"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 6.24,
+        "original": 24.99,
+        "discountPercent": 75
+      }
+    },
+    {
+      "appId": 1016920,
+      "name": "Unrailed!",
+      "tags": [
+        "Co-op",
+        "Party",
+        "Casual"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 4.99,
+        "original": 19.99,
+        "discountPercent": 75
+      }
+    },
+    {
+      "appId": 996770,
+      "name": "Moving Out",
+      "tags": [
+        "Co-op",
+        "Party",
+        "Local Co-op"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 4.99,
+        "original": 24.99,
+        "discountPercent": 80
+      }
+    },
+    {
+      "appId": 341800,
+      "name": "Keep Talking and Nobody Explodes",
+      "tags": [
+        "Party",
+        "Co-op",
+        "Casual"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 5.99,
+        "original": 14.99,
+        "discountPercent": 60
+      }
+    },
+    {
+      "appId": 1621690,
+      "name": "Core Keeper",
+      "tags": [
+        "Co-op",
+        "Sandbox",
+        "Crafting"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 13.39,
+        "original": 19.99,
+        "discountPercent": 33
+      }
+    },
+    {
+      "appId": 582010,
+      "name": "Monster Hunter: World",
+      "tags": [
+        "Co-op",
+        "Action",
+        "Open World"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 9.89,
+        "original": 29.99,
+        "discountPercent": 67
+      }
+    },
+    {
+      "appId": 1966720,
+      "name": "Lethal Company",
+      "tags": [
+        "Co-op",
+        "Horror",
+        "Survival"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 9.99,
+        "original": 9.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "appId": 553850,
+      "name": "HELLDIVERS 2",
+      "tags": [
+        "Co-op",
+        "Shooter",
+        "Multiplayer"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99,
+        "original": 39.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "appId": 962130,
+      "name": "Grounded",
+      "tags": [
+        "Co-op",
+        "Survival",
+        "Crafting"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99,
+        "original": 39.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "appId": 2881650,
+      "name": "Content Warning",
+      "tags": [
+        "Co-op",
+        "Horror",
+        "Casual"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 7.99,
+        "original": 7.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "appId": 526870,
+      "name": "Satisfactory",
+      "tags": [
+        "Co-op",
+        "Sandbox",
+        "Open World"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 39.99,
+        "original": 39.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "appId": 1086940,
+      "name": "Baldur's Gate 3",
+      "tags": [
+        "RPG",
+        "Co-op",
+        "Strategy"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 59.99,
+        "original": 59.99,
+        "discountPercent": 0
+      }
+    },
+    {
+      "appId": 3241660,
+      "name": "R.E.P.O.",
+      "tags": [
+        "Co-op",
+        "Horror",
+        "Party"
+      ],
+      "price": {
+        "currency": "USD",
+        "current": 9.99,
+        "original": 9.99,
+        "discountPercent": 0
+      }
+    }
+  ]
+}

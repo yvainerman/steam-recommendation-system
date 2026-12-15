@@ -14,17 +14,17 @@
         },
         {
           "steamId": "76561190000000002",
-          "displayName": "FriendOne",
+          "displayName": "Alex",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20002.png"
         },
         {
           "steamId": "76561190000000003",
-          "displayName": "FriendTwo",
+          "displayName": "Sam",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20003.png"
         },
         {
           "steamId": "76561190000000004",
-          "displayName": "FriendThree",
+          "displayName": "Riley",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20004.png"
         }
       ],
@@ -48,27 +48,27 @@
         },
         {
           "steamId": "76561190000000002",
-          "displayName": "FriendOne",
+          "displayName": "Alex",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20002.png"
         },
         {
           "steamId": "76561190000000003",
-          "displayName": "FriendTwo",
+          "displayName": "Sam",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20003.png"
         },
         {
           "steamId": "76561190000000005",
-          "displayName": "FriendFour",
+          "displayName": "Jordan",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20006.png"
         },
         {
           "steamId": "76561190000000006",
-          "displayName": "FriendFive",
+          "displayName": "Casey",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20008.png"
         },
         {
           "steamId": "76561190000000007",
-          "displayName": "FriendSix",
+          "displayName": "Morgan",
           "avatarUrl": "assets/avatars/titles-fffe07d1-21019.png"
         }
       ],
@@ -92,12 +92,12 @@
         },
         {
           "steamId": "76561190000000002",
-          "displayName": "FriendOne",
+          "displayName": "Alex",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20002.png"
         },
         {
           "steamId": "76561190000000005",
-          "displayName": "FriendFour",
+          "displayName": "Jordan",
           "avatarUrl": "assets/avatars/titles-fffe07d1-20006.png"
         }
       ],

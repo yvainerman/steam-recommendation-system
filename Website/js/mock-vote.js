@@ -4,9 +4,25 @@
 // api.js loads the data and stores the state, and the tests drive it directly
 // with a fake clock.
 //
-// Flow: lobby (players set a budget and ready up) -> host starts -> for each
-// matchup, a vote phase (VOTE_MS, or until everyone has voted) then a reveal
-// phase (REVEAL_MS) -> next matchup, round by round -> done
+// Flow: lobby (players set a budget and ready up) -> host starts -> a genres
+// phase (everyone picks the genres they're in the mood for; GENRE_MS, or until
+// everyone has sent theirs) -> for each matchup, a vote phase (VOTE_MS, or
+// until everyone has voted) then a reveal phase (REVEAL_MS) -> next matchup,
+// round by round -> done
+
+// The genres question. Its answers are kept for the backend to curate the
+// games with; for now the bracket is built the same either way
+export const GENRE_MS = 20000;
+export const GENRE_OPTIONS = [
+  "Co-op",
+  "Shooter",
+  "Survival",
+  "Strategy",
+  "Party",
+  "Sandbox",
+  "Horror",
+  "Competitive",
+];
 
 export const VOTE_MS = 10000;
 export const REVEAL_MS = 4000;
@@ -47,6 +63,8 @@ export function newGame(now) {
     deadline: null,
     champion: null,
     emptyReason: null,
+    // steamId -> the genres they picked, once they've sent them
+    genrePicks: {},
   };
 }
 
@@ -150,8 +168,38 @@ export function start(state, candidates, now, random = Math.random) {
 
   state.seeds = seeds;
   state.matches = pairUp(seeds.map((g) => g.appId), seeds.length);
-  begin(state, 0, now);
+  // The genres question comes first; the first matchup starts after it
+  state.phase = "genres";
+  state.genrePicks = {};
+  state.deadline = now + GENRE_MS;
+  state.version += 1;
   return { ok: true };
+}
+
+// One player's answer to the genres question: any number of the options,
+// none included. Sent once; the matchups start when everyone has
+export function pickGenres(state, steamId, genres, now) {
+  if (state.phase !== "genres") return { ok: false, error: "The genre question is over." };
+  if (now > state.deadline + VOTE_GRACE_MS) return { ok: false, error: "Time's up." };
+  if (!state.participants.includes(steamId)) return { ok: false, error: "You're watching this one." };
+  if (state.genrePicks[steamId]) return { ok: false, error: "You already sent your genres." };
+  const picks = [...new Set(genres || [])].filter((g) => GENRE_OPTIONS.includes(g));
+  state.genrePicks[steamId] = picks;
+  state.version += 1;
+  return { ok: true };
+}
+
+// Bots answer a few seconds in, with two or three genres each
+function botGenres(state, until, now) {
+  for (const id of state.participants) {
+    if (state.genrePicks[id] || !isBot(state, id, now)) continue;
+    const roll = hash(`${state.openedAt}:${id}:genres`);
+    const at = state.deadline - GENRE_MS + 2000 + (roll % 6000);
+    if (at > until) continue;
+    const picks = GENRE_OPTIONS.filter((_, i) => hash(`${roll}:${i}`) % 3 === 0);
+    state.genrePicks[id] = picks.length > 0 ? picks : [GENRE_OPTIONS[roll % GENRE_OPTIONS.length]];
+    state.version += 1;
+  }
 }
 
 export function vote(state, steamId, matchIndex, appId, now) {
@@ -239,7 +287,13 @@ export function tick(state, now, { bots = true, botBudget = () => null } = {}) {
   }
 
   for (let guard = 0; guard < 200; guard += 1) {
-    if (state.phase === "vote") {
+    if (state.phase === "genres") {
+      if (bots) botGenres(state, Math.min(now, state.deadline), now);
+      const allIn = state.participants.every((id) => state.genrePicks[id]);
+      if (allIn) begin(state, 0, Math.min(now, state.deadline));
+      else if (now >= state.deadline) begin(state, 0, state.deadline);
+      else return;
+    } else if (state.phase === "vote") {
       const match = state.matches[state.current];
       if (bots) botVotes(state, match, Math.min(now, state.deadline), now);
       const allIn = state.participants.every((id) => match.votes[id]);
@@ -269,8 +323,24 @@ export function view(state, me, now) {
     ready: p.ready,
     participant: participants.has(p.steamId),
     bot: p.steamId !== me && isBot(state, p.steamId, now),
-    voted: Boolean(live && match.votes[p.steamId]),
+    // Voted on this matchup, or during the genres question, sent their genres
+    voted:
+      state.phase === "genres"
+        ? Boolean(state.genrePicks[p.steamId])
+        : Boolean(live && match.votes[p.steamId]),
   }));
+
+  // The genres question: the options, and what this player sent (null until
+  // they have). Nobody sees anyone else's picks
+  const genres =
+    state.phase === "genres"
+      ? {
+          options: GENRE_OPTIONS,
+          myPicks: state.genrePicks[me] || null,
+          sentCount: Object.keys(state.genrePicks).length,
+          playerCount: state.participants.length,
+        }
+      : null;
 
   let current = null;
   if (live) {
@@ -325,6 +395,7 @@ export function view(state, me, now) {
     myBudget: mine ? mine.budget : null,
     amPlaying: participants.has(me),
     match: current,
+    genres,
     history,
     champion: state.champion ? games.get(state.champion) : null,
     emptyReason: state.emptyReason,

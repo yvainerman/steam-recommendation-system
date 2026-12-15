@@ -5,111 +5,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Group vote</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <!-- The vote now runs inside the lobby (groups.html), so this page only
+       forwards old invite links and bookmarks there, keeping ?session= (and
+       the dev-only ?as=) -->
+  <script>
+    window.location.replace("groups.html" + window.location.search);
+  </script>
 </head>
 
 <body>
-  <div class="page">
-
-    <header class="header">
-      <div class="header-top">
-        <div class="site-logo">Steam Recommendation</div>
-      </div>
-      <div class="header-mid">
-        <div class="box header-nav-icon"></div>
-        <nav class="header-nav">
-          <a href="index.html">HOME</a>
-          <a href="groups.html">GROUPS</a>
-          <a href="friends.html">FRIENDS</a>
-          <a href="games.html">GAMES</a>
-        </nav>
-        <div class="header-actions" id="header-actions"></div>
-      </div>
-      <div class="header-buffer"></div>
-    </header>
-
-    <main class="main-content survey-page">
-
-      <div class="survey-bar">
-        <span class="survey-progress" id="vote-progress">Loading...</span>
-        <span class="vote-timer" id="vote-timer" hidden aria-live="off"></span>
-      </div>
-      <div class="vote-timebar" id="vote-timebar" hidden>
-        <span class="vote-timebar-fill" id="vote-timebar-fill"></span>
-      </div>
-
-      <!-- Ready up: a private budget, then wait for the host -->
-      <section class="survey-step" id="step-lobby" hidden>
-        <h1 class="section-title">Group vote</h1>
-        <p class="survey-lede">
-          Everyone votes on the same two games at once. You get 10 seconds per matchup, and the
-          winner moves on until one game is left.
-        </p>
-
-        <h2 class="vote-subtitle">What are you willing to spend?</h2>
-        <p class="survey-lede">Only counts for games you don't already own. Nobody else sees your answer.</p>
-        <div class="budget-slider">
-          <output class="budget-value" id="budget-value" for="budget"></output>
-          <input type="range" id="budget" class="range" min="0" max="8" step="1" value="4"
-            aria-label="Budget per game" />
-          <div class="range-ends">
-            <span>Free only</span>
-            <span>Any price</span>
-          </div>
-        </div>
-
-        <div class="vote-ready-actions">
-          <button type="button" class="btn btn-primary" id="ready">I'm ready</button>
-          <button type="button" class="btn btn-primary" id="start-vote" hidden>Start the vote</button>
-        </div>
-        <p class="lobby-note" id="lobby-note"></p>
-
-        <ul class="vote-players" id="lobby-players"></ul>
-      </section>
-
-      <!-- One matchup: vote, then the reveal -->
-      <section class="survey-step" id="step-match" hidden>
-        <p class="bracket-round" id="match-round"></p>
-        <div class="matchup" id="matchup"></div>
-        <p class="vote-banner" id="match-banner" aria-live="polite"></p>
-        <ul class="vote-players vote-players-row" id="match-players"></ul>
-      </section>
-
-      <section class="survey-done" id="step-done" hidden>
-        <h1 class="section-title">The group picked</h1>
-        <div id="champion"></div>
-        <ol class="vote-history" id="vote-history"></ol>
-        <div class="survey-actions">
-          <a class="btn btn-primary" id="back-to-lobby" href="groups.html">Back to lobby</a>
-        </div>
-      </section>
-
-      <!-- Nothing fit everyone's budget and the host's settings -->
-      <section class="survey-done" id="step-empty" hidden>
-        <h1 class="section-title">No games fit</h1>
-        <p class="survey-summary" id="empty-note"></p>
-        <div class="survey-actions">
-          <button type="button" class="btn btn-primary" id="reset-vote" hidden>Back to setup</button>
-        </div>
-      </section>
-
-      <div class="dev-panel" id="dev-panel" hidden>
-        <span class="dev-label">Dev only</span>
-        <span class="dev-note" id="dev-playing-as"></span>
-        <button type="button" class="btn btn-sm btn-muted" id="dev-bots">Bots: on</button>
-        <button type="button" class="btn btn-sm btn-muted" id="dev-reset">Reset vote</button>
-        <span class="dev-links" id="dev-open-as"></span>
-      </div>
-
-    </main>
-
-    <footer class="footer">
-      <span class="footer-item"><span class="footer-dot"></span>Running on mock data</span>
-      <span class="footer-item">Senior Capstone Project</span>
-    </footer>
-
-  </div>
-  <script type="module" src="js/survey.js"></script>
+  <p>Taking you to the lobby... <a href="groups.html">Go now</a></p>
 </body>
 
 </html>

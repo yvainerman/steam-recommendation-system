@@ -1,0 +1,39 @@
+{
+  "guests": [
+    {
+      "steamId": "76561190000000002",
+      "displayName": "Alex",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20002.png"
+    },
+    {
+      "steamId": "76561190000000003",
+      "displayName": "Sam",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20003.png"
+    },
+    {
+      "steamId": "76561190000000004",
+      "displayName": "Riley",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20004.png"
+    },
+    {
+      "steamId": "76561190000000005",
+      "displayName": "Jordan",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20006.png"
+    },
+    {
+      "steamId": "76561190000000006",
+      "displayName": "Casey",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-20008.png"
+    },
+    {
+      "steamId": "76561190000000007",
+      "displayName": "Morgan",
+      "avatarUrl": "assets/avatars/titles-fffe07d1-21019.png"
+    },
+    {
+      "steamId": "76561190000000008",
+      "displayName": "Taylor",
+      "avatarUrl": "assets/avatar-placeholder.svg"
+    }
+  ]
+}

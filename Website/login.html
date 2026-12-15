@@ -17,9 +17,12 @@
     </p>
 
     <section class="auth-card" aria-labelledby="auth-card-title">
+      <p class="auth-invite" id="invite-note" hidden>
+        You've been invited to a group session. Sign in with Steam to join the group vote.
+      </p>
       <h2 class="auth-card-title" id="auth-card-title">Sign in through Steam</h2>
       <p class="auth-card-note">
-        We only read your public library and friends list. Steam handles the
+        We only read your public game library. Steam handles the
         password, so this site never sees it.
       </p>
 
@@ -31,7 +34,7 @@
         The real Steam handoff needs the backend endpoint. Use the mock sign-in below for now.
       </p>
 
-      <form class="auth-mock" id="mock-form" novalidate>
+      <!-- <form class="auth-mock" id="mock-form" novalidate>
         <span class="auth-mock-label">Mock sign-in (dev only)</span>
         <label class="field">
           <span class="field-label">Steam display name</span>
@@ -39,6 +42,7 @@
         </label>
         <button type="submit" class="btn btn-sm">Continue</button>
       </form>
+      -->
     </section>
 
     <section class="auth-how" aria-labelledby="auth-how-title">
@@ -50,11 +54,11 @@
         </li>
         <li class="step">
           <span class="step-num">2</span>
-          Invite your friends and put them together in a group.
+          Start a session and send the invite link to your group.
         </li>
         <li class="step">
           <span class="step-num">3</span>
-          Everyone answers a short survey about what they're in the mood for.
+          Everyone signs in from the link and votes on games together.
         </li>
         <li class="step">
           <span class="step-num">4</span>
