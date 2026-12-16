@@ -44,7 +44,7 @@ The [Releases page](https://github.com/yvainerman/steam-recommendation-system/re
    ```bash
    cd server
    npm install
-   npm start        # or: npm run dev, which restarts on file changes
+   npm start
    ```
 
    Warnings that `STEAM_API_KEY` and `SESSION_SECRET` are not set are expected when testing.
